@@ -3,10 +3,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
 
 const skills = [
-  { group: 'LLM & Agentic AI', domain: ['llm'], items: ['Local LLMs', 'RAG', 'VLMs', 'Ollama', 'Agentic Workflows', 'Whisper / STT / TTS'] },
-  { group: 'Computer Vision', domain: ['cv'], items: ['YOLO', 'YOLO-Pose', 'OWL-ViT', 'YOLOE', 'DINO', 'torchreid', 'OCR / LPR', 'Optical Flow'] },
-  { group: 'Deployment & Infra', domain: ['cv', 'llm'], items: ['Python', 'Linux', 'Docker', 'OpenVINO', 'NVIDIA Jetson', 'Git', 'Benchmarking'] },
-  { group: 'Science & Data', domain: ['physics'], items: ['NumPy', 'Matplotlib', 'Jupyter', 'ALMA Data', 'RADMC-3D', 'Numerical Analysis', 'Mathematical Modeling'] },
+  { group: 'LLM & Agentic AI', groupZh: '大型語言模型與代理式 AI', domain: ['llm'], items: ['Local LLMs', 'RAG', 'VLMs', 'Ollama', 'Agentic Workflows', 'Whisper / STT / TTS'] },
+  { group: 'Computer Vision', groupZh: '電腦視覺與辨識', domain: ['cv'], items: ['YOLO', 'YOLO-Pose', 'OWL-ViT', 'YOLOE', 'DINO', 'torchreid', 'OCR / LPR', 'Optical Flow'] },
+  { group: 'Deployment & Infra', groupZh: '邊緣部署與基礎設施', domain: ['cv', 'llm'], items: ['Python', 'Linux', 'Docker', 'OpenVINO', 'NVIDIA Jetson', 'Git', 'Benchmarking'] },
+  { group: 'Science & Data', groupZh: '科學計算與資料分析', domain: ['physics'], items: ['NumPy', 'Matplotlib', 'Jupyter', 'ALMA Data', 'RADMC-3D', 'Numerical Analysis', 'Mathematical Modeling'] },
+];
+
+const EXPERIENCE_ZH = [
+  {
+    title: '地端大型語言模型、RAG 與代理式 AI 專家系統',
+    bullets: [
+      '主導地端部署專家系統的端到端交付，從概念驗證（PoC）推進至正式交付。',
+      '共同設計系統架構，實作檢索增強生成（RAG）與可重複使用的知識庫建置流程。',
+      '規劃代理式 AI 擴充架構，並評估地端 LLM 平台及 Whisper STT / TTS 語音互動整合。',
+    ],
+  },
+  {
+    title: '影像與行為分析（CV + VLM）',
+    bullets: [
+      '主導結合電腦視覺、YOLO-Pose 姿態關鍵點與視覺語言模型（VLM）的影片分析專案，用於活動辨識與流程評估。',
+      '建置離線開發環境並參與現場部署，建立內部行為資料集、交付文件與使用者訓練。',
+    ],
+  },
+  {
+    title: '車牌辨識、OCR 與開放詞彙偵測',
+    bullets: [
+      '開發並最佳化 CPU/GPU 部署的 LPR 與 OCR 模型，應用於文件擷取、敏感資訊遮蔽與工業條碼驗證。',
+      '導入 YOLO、OWL-ViT、YOLOE、DINO、torchreid 與光流分析，並建立 OWL-ViT 輔助標註流程以降低人工標註成本。',
+    ],
+  },
+  {
+    title: '邊緣部署、資料工程與技術領導',
+    bullets: [
+      '設計 Linux/Docker 訓練環境，將模型移植至 OpenVINO 與 NVIDIA Jetson 並進行跨平台效能基準測試。',
+      '將數學交通衝突指標轉化為空拍軌跡分析軟體模組。',
+      '主導技術工作流、指導實習生、受邀發表 AI 技術演講，並參與 Git 規範、Linux 資安與 ISO/IEC 27001 文件建立。',
+    ],
+  },
+];
+
+const EXPERIENCE_EVIDENCE: { label: string; labelZh: string; href: string }[][] = [
+  [
+    { label: 'Case Study ↗', labelZh: '案例研究 ↗', href: '/work/local-llm-rag-agentic/' },
+    { label: 'Live Memory Palace ↗', labelZh: '記憶宮殿演示 ↗', href: '/graph/?palace=1' },
+    { label: 'Engineering Hub ↗', labelZh: '系統工程紀錄 ↗', href: '/engineering/' },
+  ],
+  [{ label: 'Case Study ↗', labelZh: '案例研究 ↗', href: '/work/video-behavior-vlm/' }],
+  [{ label: 'Case Study ↗', labelZh: '案例研究 ↗', href: '/work/lpr-ocr-edge-deployment/' }],
+  [{ label: 'Case Study ↗', labelZh: '案例研究 ↗', href: '/work/analytics-and-leadership/' }],
 ];
 ---
 
@@ -35,16 +79,27 @@ const skills = [
           <p class="eyebrow">Recruiter Lens</p>
           <p class="text-xs text-[var(--muted)] mt-0.5">Highlight the experience most relevant to your open role.</p>
         </div>
-        <div class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-          <a href="/resume.md" target="_blank" rel="noopener" class="tool-btn font-mono px-2.5">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="inline-flex rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5" role="group" aria-label="Resume language">
+            <button type="button" id="resume-lang-en" aria-pressed="true" class="rounded-md px-2 py-1 text-[11px] font-semibold bg-[var(--card)] text-[var(--ink)] shadow-xs cursor-pointer">EN</button>
+            <button type="button" id="resume-lang-zh" aria-pressed="false" class="rounded-md px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer">繁中</button>
+          </div>
+          <a href="/resume.md" target="_blank" rel="noopener" class="tool-btn font-mono px-2">
             <span class="sm:hidden">MD ↗</span>
             <span class="hidden sm:inline">/resume.md ↗</span>
           </a>
+          <a href="/resume.json" target="_blank" rel="noopener" class="tool-btn font-mono px-2">
+            <span class="sm:hidden">JSON ↗</span>
+            <span class="hidden sm:inline">/resume.json ↗</span>
+          </a>
+          <button type="button" id="resume-compact-toggle" aria-pressed="false" class="tool-btn px-2.5" title="Toggle compact 1-page PDF print layout">
+            1-Page PDF
+          </button>
           <button type="button" data-open-palette="ask" data-jd="true" data-llm-only class="tool-btn px-2.5">
             <span class="sm:hidden">✦ Match JD</span>
             <span class="hidden sm:inline">✦ Match JD with AI</span>
           </button>
-          <button type="button" id="print-resume-btn" class="tool-btn tool-btn-primary px-3 ml-auto sm:ml-0">
+          <button type="button" id="print-resume-btn" class="tool-btn tool-btn-primary px-3">
             <span class="sm:hidden">Print PDF</span>
             <span class="hidden sm:inline">Print / Save PDF</span>
           </button>
@@ -89,12 +144,22 @@ const skills = [
     </div>
 
     <!-- Printable CV Surface (Every summary, title & bullet editable inline!) -->
-    <div class="card p-6 sm:p-10 space-y-8">
+    <div id="resume-card" lang="en" class="card p-6 sm:p-10 space-y-8">
       <header class="border-b border-[var(--line)] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="page-title mt-0">{SITE.name}</h1>
-          <p class="mt-2 text-base font-medium text-[var(--accent)]" data-copy-path="resumeRole">{SITE.resumeRole}</p>
-          <p class="mt-1 text-sm text-[var(--muted)]">{SITE.location}</p>
+          <h1 class="page-title mt-0">
+            <span data-lang-block="en">{SITE.name}</span>
+            <span data-lang-block="zh" class="hidden">
+              <span class="inline-flex flex-wrap items-baseline gap-x-2.5">
+                <span>吳冠賢</span>
+                <span class="text-xl sm:text-2xl font-normal text-[var(--muted)] whitespace-nowrap">{SITE.name}</span>
+              </span>
+            </span>
+          </h1>
+          <p class="mt-2 text-base font-medium text-[var(--accent)]" data-lang-block="en" data-copy-path="resumeRole">{SITE.resumeRole}</p>
+          <p class="mt-2 text-base font-medium text-[var(--accent)] hidden" data-lang-block="zh">應用 AI 與資料科學工程師</p>
+          <p class="mt-1 text-sm text-[var(--muted)]" data-lang-block="en">{SITE.location}</p>
+          <p class="mt-1 text-sm text-[var(--muted)] hidden" data-lang-block="zh">台灣新北市 · 可配合遠端 / 混合辦公</p>
         </div>
         <div class="text-sm text-[var(--text)] sm:text-right space-y-0.5">
           <p><a href={`mailto:${SITE.email}`} class="hover:text-[var(--accent)]">{SITE.email}</a></p>
@@ -104,40 +169,75 @@ const skills = [
       </header>
 
       <section class="resume-section">
-        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-3">Summary</h2>
-        <p class="text-sm text-[var(--text)] leading-relaxed" data-copy-path="resumeSummary">
+        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-3">
+          <span data-lang-block="en">Summary</span>
+          <span data-lang-block="zh" class="hidden">專業簡介</span>
+        </h2>
+        <p class="text-sm text-[var(--text)] leading-relaxed" data-lang-block="en" data-copy-path="resumeSummary">
           {SITE.resumeSummary}
+        </p>
+        <p class="text-sm text-[var(--text)] leading-relaxed hidden" data-lang-block="zh">
+          具備物理與天文物理研究背景的應用 AI 與資料科學工程師。於訊力科技（C-LINK）累積實戰經驗，負責電腦視覺、OCR/LPR、視覺語言模型（VLM）、地端 LLM/RAG 與邊緣部署系統，涵蓋資料集整理、模型訓練、Linux/Docker 封裝與現場系統整合。
         </p>
       </section>
 
       <section class="resume-section">
-        <div class="flex items-baseline justify-between border-b border-[var(--line)] pb-1.5 mb-4">
-          <h2 class="text-xl text-[var(--ink)]">Experience</h2>
+        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] pb-1.5 mb-4">
+          <h2 class="text-xl text-[var(--ink)]">
+            <span data-lang-block="en">Experience</span>
+            <span data-lang-block="zh" class="hidden">工作經歷</span>
+          </h2>
           <span class="text-xs font-medium text-[var(--muted)]">C-LINK 訊力科技股份有限公司 · 2023–2026</span>
         </div>
         <div class="space-y-4">
           {SITE.resumeExperience.map((item, idx) => (
             <div class="rounded-xl border border-[var(--line)] p-4 transition-all" data-domains={item.domain.join(',')}>
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="text-sm font-semibold text-[var(--ink)]" data-copy-path={`resumeExperience.${idx}.title`}>{item.title}</h3>
+                <h3 class="text-sm font-semibold text-[var(--ink)]" data-lang-block="en" data-copy-path={`resumeExperience.${idx}.title`}>{item.title}</h3>
+                <h3 class="text-sm font-semibold text-[var(--ink)] hidden" data-lang-block="zh">{EXPERIENCE_ZH[idx]?.title || item.title}</h3>
                 <span class="text-xs text-[var(--muted)] font-mono" data-copy-path={`resumeExperience.${idx}.period`}>{item.period}</span>
               </div>
-              <ul class="mt-2 list-disc pl-5 space-y-1 text-sm text-[var(--text)]">
+              <ul class="mt-2 list-disc pl-5 space-y-1 text-sm text-[var(--text)]" data-lang-block="en">
                 {item.bullets.map((b, bIdx) => (
                   <li data-copy-path={`resumeExperience.${idx}.bullets.${bIdx}`}>{b}</li>
                 ))}
               </ul>
+              <ul class="mt-2 list-disc pl-5 space-y-1 text-sm text-[var(--text)] hidden" data-lang-block="zh">
+                {(EXPERIENCE_ZH[idx]?.bullets || item.bullets).map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+              {EXPERIENCE_EVIDENCE[idx]?.length ? (
+                <div class="no-print mt-3 pt-2.5 border-t border-[var(--line)] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium">
+                  <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    <span data-lang-block="en">Evidence</span>
+                    <span data-lang-block="zh" class="hidden">相關佐證</span>
+                  </span>
+                  {EXPERIENCE_EVIDENCE[idx].map((ev) => (
+                    <a href={ev.href} class="text-[var(--accent)] hover:text-[var(--accent-hover)] hover:underline">
+                      <span data-lang-block="en">{ev.label}</span>
+                      <span data-lang-block="zh" class="hidden">{ev.labelZh}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
           ))}
         </div>
       </section>
 
       <section class="resume-section">
-        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-4">Technical Skills</h2>
+        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-4">
+          <span data-lang-block="en">Technical Skills</span>
+          <span data-lang-block="zh" class="hidden">技術能力</span>
+        </h2>
         <div class="grid gap-3 sm:grid-cols-2">
           {skills.map((s) => (
             <div class="rounded-xl border border-[var(--line)] p-3.5 transition-all" data-domains={s.domain.join(',')}>
-              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{s.group}</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                <span data-lang-block="en">{s.group}</span>
+                <span data-lang-block="zh" class="hidden">{s.groupZh}</span>
+              </p>
               <div class="mt-2 flex flex-wrap gap-1.5">
                 {s.items.map((it) => <span class="chip">{it}</span>)}
               </div>
@@ -147,24 +247,71 @@ const skills = [
       </section>
 
       <section class="resume-section">
-        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-4">Education &amp; Research</h2>
+        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-4">
+          <span data-lang-block="en">Education &amp; Research</span>
+          <span data-lang-block="zh" class="hidden">學歷與研究經歷</span>
+        </h2>
         <div class="rounded-xl border border-[var(--line)] p-4 transition-all" data-domains="physics">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 class="text-sm font-semibold text-[var(--ink)]" data-copy-path="resumeEducation.school">{SITE.resumeEducation.school}</h3>
+            <h3 class="text-sm font-semibold text-[var(--ink)]" data-lang-block="en" data-copy-path="resumeEducation.school">{SITE.resumeEducation.school}</h3>
+            <h3 class="text-sm font-semibold text-[var(--ink)] hidden" data-lang-block="zh">國立清華大學（NTHU）</h3>
             <span class="text-xs text-[var(--muted)] font-mono" data-copy-path="resumeEducation.period">{SITE.resumeEducation.period}</span>
           </div>
-          <p class="text-sm text-[var(--text)] mt-1" data-copy-path="resumeEducation.summary">
+          <p class="text-sm text-[var(--text)] mt-1" data-lang-block="en" data-copy-path="resumeEducation.summary">
             {SITE.resumeEducation.summary}
+          </p>
+          <p class="text-sm text-[var(--text)] mt-1 hidden" data-lang-block="zh">
+            物理與天文物理研究 — 多波段測光年輕恆星體（YSO）分類（2018–2022）、ALMA DSHARP 原行星盤子結構分析（2019–2022）與 RADMC-3D 輻射轉移模擬（HD 163296）。
           </p>
         </div>
       </section>
 
-      <section class="resume-section">
-        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-3">Selected Open-Source Projects</h2>
+      <section class="resume-section" data-compact-optional>
+        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-3">
+          <span data-lang-block="en">Selected Publications, Talks &amp; Workshops</span>
+          <span data-lang-block="zh" class="hidden">精選研究報告、演講與工作坊</span>
+        </h2>
+        <ul class="space-y-2 text-sm text-[var(--text)]">
+          <li data-domains="physics">
+            <strong>
+              <span data-lang-block="en">ALMA DSHARP Protoplanetary Disk Substructure &amp; HD 163296 Modeling:</span>
+              <span data-lang-block="zh" class="hidden">ALMA DSHARP 原行星盤子結構分析與 HD 163296 模擬：</span>
+            </strong>
+            <span data-lang-block="en"> NTHU IOA / ALMA USSP radiative transfer &amp; continuum profile analysis. </span>
+            <span data-lang-block="zh" class="hidden"> 清大天文所 / ALMA USSP 輻射轉移與塵埃連續譜分析。 </span>
+            <a href="/work/protoplanetary-disk-substructure/" class="no-print text-[var(--accent)] hover:underline text-xs">ALMA ↗</a> ·
+            <a href="/work/hd163296-modeling/" class="no-print text-[var(--accent)] hover:underline text-xs">HD 163296 ↗</a>
+          </li>
+          <li data-domains="physics">
+            <strong>
+              <span data-lang-block="en">YSO Classification &amp; Star Formation Workshops:</span>
+              <span data-lang-block="zh" class="hidden">年輕恆星體（YSO）分類與恆星形成工作坊：</span>
+            </strong>
+            <span data-lang-block="en"> ASROC / BISTRO collaborative workshops and multi-band photometry tooling. </span>
+            <span data-lang-block="zh" class="hidden"> ASROC / BISTRO 研討與多波段測光分類工具。 </span>
+            <a href="/work/young-stellar-object-identifier/" class="no-print text-[var(--accent)] hover:underline text-xs">YSO ↗</a>
+          </li>
+          <li data-domains="llm,cv">
+            <strong>
+              <span data-lang-block="en">Invited Applied AI &amp; Local LLM Engineering Talks:</span>
+              <span data-lang-block="zh" class="hidden">受邀應用 AI 與地端 LLM 工程演講：</span>
+            </strong>
+            <span data-lang-block="en"> C-LINK technical demonstrations on local RAG, CV+VLM video pipelines, and ISO/IEC 27001 workflows. </span>
+            <span data-lang-block="zh" class="hidden"> 訊力科技技術分享：地端 RAG、CV+VLM 影像分析流程與 ISO/IEC 27001 工程規範。 </span>
+            <a href="/work/analytics-and-leadership/" class="no-print text-[var(--accent)] hover:underline text-xs">Details ↗</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="resume-section" data-compact-optional>
+        <h2 class="text-xl text-[var(--ink)] border-b border-[var(--line)] pb-1.5 mb-3">
+          <span data-lang-block="en">Selected Open-Source Projects</span>
+          <span data-lang-block="zh" class="hidden">精選開源專案</span>
+        </h2>
         <ul class="space-y-1.5 text-sm text-[var(--text)]">
-          <li><strong>Local LLM Applications:</strong> Python &amp; Ollama CLI tools (PDF summarization, Git commit generation, Markdown tagging).</li>
-          <li><strong>Computer Vision Applications:</strong> Reusable Python image-processing utilities for CV workflows.</li>
-          <li><strong>ALMA Disk Substructure &amp; YSO Identifier:</strong> Astrophysical data-analysis pipelines in Python, NumPy, and Matplotlib.</li>
+          <li><strong>Local LLM Applications:</strong> <span data-lang-block="en">Python &amp; Ollama CLI tools (PDF summarization, Git commit generation, Markdown tagging).</span><span data-lang-block="zh" class="hidden">Python 與 Ollama CLI 工具（PDF 摘要、Git commit 訊息生成、Markdown 標籤整理）。</span></li>
+          <li><strong>Computer Vision Applications:</strong> <span data-lang-block="en">Reusable Python image-processing utilities for CV workflows.</span><span data-lang-block="zh" class="hidden">可重複使用的 Python 影像前處理與電腦視覺工具集。</span></li>
+          <li><strong>ALMA Disk Substructure &amp; YSO Identifier:</strong> <span data-lang-block="en">Astrophysical data-analysis pipelines in Python, NumPy, and Matplotlib.</span><span data-lang-block="zh" class="hidden">使用 Python、NumPy 與 Matplotlib 建置的天文觀測資料分析流程。</span></li>
         </ul>
       </section>
     </div>
@@ -192,6 +339,50 @@ const skills = [
   if (urlParams.get('print') === '1') {
     setTimeout(triggerPrint, 300);
   }
+
+  // Bilingual EN / 繁中 toggle (preserves all English data-copy-path elements for inline editing)
+  const langEnBtn = document.getElementById('resume-lang-en');
+  const langZhBtn = document.getElementById('resume-lang-zh');
+  const resumeCard = document.getElementById('resume-card');
+  const applyResumeLang = (lang: 'en' | 'zh') => {
+    const isZh = lang === 'zh';
+    if (resumeCard) resumeCard.setAttribute('lang', isZh ? 'zh-Hant' : 'en');
+    document.querySelectorAll<HTMLElement>('[data-lang-block="en"]').forEach((el) => el.classList.toggle('hidden', isZh));
+    document.querySelectorAll<HTMLElement>('[data-lang-block="zh"]').forEach((el) => el.classList.toggle('hidden', !isZh));
+    const activeCls = ['bg-[var(--card)]', 'text-[var(--ink)]', 'shadow-xs'];
+    const idleCls = ['text-[var(--muted)]'];
+    langEnBtn?.setAttribute('aria-pressed', String(!isZh));
+    langZhBtn?.setAttribute('aria-pressed', String(isZh));
+    activeCls.forEach((c) => {
+      langEnBtn?.classList.toggle(c, !isZh);
+      langZhBtn?.classList.toggle(c, isZh);
+    });
+    idleCls.forEach((c) => {
+      langEnBtn?.classList.toggle(c, isZh);
+      langZhBtn?.classList.toggle(c, !isZh);
+    });
+    try { localStorage.setItem('resume_lang_v1', lang); } catch {}
+  };
+  langEnBtn?.addEventListener('click', () => applyResumeLang('en'));
+  langZhBtn?.addEventListener('click', () => applyResumeLang('zh'));
+  const urlLang = urlParams.get('lang');
+  const savedLang = (() => { try { return localStorage.getItem('resume_lang_v1'); } catch { return null; } })();
+  if (urlLang === 'zh' || (!urlLang && savedLang === 'zh')) applyResumeLang('zh');
+
+  // 1-Page Compact PDF Print Mode
+  const compactBtn = document.getElementById('resume-compact-toggle');
+  const applyCompact = (on: boolean) => {
+    if (on) document.documentElement.dataset.printCompact = '1';
+    else delete document.documentElement.dataset.printCompact;
+    compactBtn?.setAttribute('aria-pressed', String(on));
+    compactBtn?.classList.toggle('!border-[var(--accent)]', on);
+    compactBtn?.classList.toggle('!bg-[var(--accent-tint)]', on);
+    compactBtn?.classList.toggle('!text-[var(--accent)]', on);
+    resumeCard?.classList.toggle('!space-y-4', on);
+    resumeCard?.classList.toggle('!p-5', on);
+  };
+  compactBtn?.addEventListener('click', () => applyCompact(document.documentElement.dataset.printCompact !== '1'));
+  if (urlParams.get('compact') === '1') applyCompact(true);
 
   const lensBtns = document.querySelectorAll<HTMLButtonElement>('[data-lens]');
   const lensItems = document.querySelectorAll<HTMLElement>('[data-domains]');

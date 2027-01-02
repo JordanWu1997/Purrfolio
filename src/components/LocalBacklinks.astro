@@ -12,78 +12,211 @@ const { nodeId } = Astro.props;
 >
   <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
     <div>
-      <p class="eyebrow">Obsidian-Style Connections</p>
-      <h2 class="text-lg font-semibold text-[var(--ink)] mt-0.5">Connected in Knowledge Graph</h2>
+      <p class="eyebrow">Knowledge Graph &amp; Memory Palace</p>
+      <h2 class="text-lg font-semibold text-[var(--ink)] mt-0.5">Connections &amp; Shelf Context</h2>
     </div>
-    <a href="/graph/" class="text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">
+    <a href="/graph/?palace=1" class="lb-palace-cta text-xs font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)]">
       Explore full graph ↗
     </a>
   </div>
-  <div class="lb-links flex flex-wrap gap-2 text-xs text-[var(--muted)]">
+  <div class="lb-location hidden flex-wrap items-center gap-2 mb-3 pb-3 border-b border-[var(--line)] text-xs"></div>
+  <div class="lb-links flex flex-col gap-3 text-xs text-[var(--muted)]">
     <span>Loading connections…</span>
   </div>
 </section>
 
 <script>
+  const esc = (s: unknown) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const safeHref = (u: unknown) => {
+    const raw = String(u ?? '').trim();
+    return raw.startsWith('/') || /^https?:\/\//i.test(raw) ? raw : '#';
+  };
+
   document.querySelectorAll<HTMLElement>('.local-backlinks').forEach(async (el) => {
     const id = el.dataset.nodeId;
+    const locEl = el.querySelector<HTMLElement>('.lb-location');
     const container = el.querySelector<HTMLElement>('.lb-links');
+    const cta = el.querySelector<HTMLAnchorElement>('.lb-palace-cta');
     if (!id || !container) return;
     try {
       const res = await fetch('/api/graph.json');
       if (!res.ok) return;
-      const { nodes, edges } = await res.json();
+      const { nodes, edges, rooms = [] } = await res.json();
       const map = new Map<string, any>(nodes.map((n: any) => [n.id, n]));
-      const direct = new Set<string>();
-      const sharedViaTag = new Set<string>();
+      const roomMap = new Map<string, any>(rooms.map((r: any) => [r.id, r]));
+      const current = map.get(id);
+
+      const incoming: any[] = [];
+      const outgoing: any[] = [];
+      const seenDirect = new Set<string>();
+      const tagIds = new Set<string>();
 
       for (const e of edges) {
-        if (e.source === id) direct.add(e.target);
-        else if (e.target === id) direct.add(e.source);
-      }
-      // Pull 1-hop related entries via shared tags
-      for (const tid of Array.from(direct)) {
-        if (!tid.startsWith('tag:')) continue;
-        for (const e of edges) {
-          if (e.source === tid && e.target !== id) sharedViaTag.add(e.target);
-          else if (e.target === tid && e.source !== id) sharedViaTag.add(e.source);
+        if (e.source === id) {
+          if (e.target.startsWith('tag:')) tagIds.add(e.target);
+          else if (e.kind === 'link') {
+            const n = map.get(e.target);
+            if (n && !seenDirect.has(n.id)) {
+              seenDirect.add(n.id);
+              outgoing.push({ node: n, dir: 'out' });
+            }
+          } else {
+            const n = map.get(e.target);
+            if (n && !seenDirect.has(n.id)) {
+              seenDirect.add(n.id);
+              outgoing.push({ node: n, dir: 'rel' });
+            }
+          }
+        } else if (e.target === id) {
+          if (e.source.startsWith('tag:')) tagIds.add(e.source);
+          else if (e.kind === 'link') {
+            const n = map.get(e.source);
+            if (n && !seenDirect.has(n.id)) {
+              seenDirect.add(n.id);
+              incoming.push({ node: n, dir: 'in' });
+            }
+          } else {
+            const n = map.get(e.source);
+            if (n && !seenDirect.has(n.id)) {
+              seenDirect.add(n.id);
+              incoming.push({ node: n, dir: 'rel' });
+            }
+          }
         }
       }
 
-      const related: any[] = [];
-      for (const rid of [...direct, ...sharedViaTag]) {
-        if (rid.startsWith('tag:')) continue;
-        const node = map.get(rid);
-        if (node && !related.some((x) => x.id === node.id)) related.push(node);
+      // 1-hop related entries via shared tags
+      const viaTags: any[] = [];
+      const seenViaTag = new Set<string>(seenDirect);
+      seenViaTag.add(id);
+      for (const tid of Array.from(tagIds)) {
+        for (const e of edges) {
+          const otherId = e.source === tid ? e.target : e.target === tid ? e.source : '';
+          if (!otherId || otherId.startsWith('tag:') || seenViaTag.has(otherId)) continue;
+          const n = map.get(otherId);
+          if (n) {
+            seenViaTag.add(otherId);
+            viaTags.push(n);
+          }
+        }
       }
 
-      const topics = Array.from(direct)
-        .filter((x) => x.startsWith('tag:'))
+      // Palace location: Room & Shelf
+      const curRoom = current?.roomId ? roomMap.get(current.roomId) : null;
+      const curShelf = curRoom?.shelves?.find((s: any) => s.id === current?.shelfId) || null;
+      if (curRoom && cta) {
+        cta.href = `/graph/?palace=1&room=${encodeURIComponent(curRoom.id)}`;
+        cta.textContent = `Open ${curRoom.icon || '🏛'} Room ↗`;
+      }
+      if (locEl && curRoom) {
+        const roomHref = `/graph/?palace=1&room=${encodeURIComponent(curRoom.id)}`;
+        locEl.innerHTML =
+          `<span class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">Palace</span>` +
+          `<a href="${roomHref}" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium text-[var(--ink)] hover:border-[var(--accent)] transition-colors" style="border-color:${esc(curRoom.color || 'var(--line-strong)')}55;background:${esc(curRoom.color || '#14b8a6')}14;">` +
+          `<span>${esc(curRoom.icon || '🏛')}</span><span>${esc(curRoom.title || curRoom.id)}</span></a>` +
+          (curShelf
+            ? `<span class="text-[var(--muted)]">/</span><a href="${roomHref}" class="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[var(--text)] hover:border-[var(--accent)] transition-colors"><span>📚</span><span>${esc(curShelf.title || curShelf.id)}</span></a>`
+            : '');
+        locEl.classList.remove('hidden');
+        locEl.classList.add('flex');
+      }
+
+      // Same-shelf siblings (excluding already-shown direct links)
+      const sameShelf = current?.roomId && current?.shelfId
+        ? nodes
+            .filter(
+              (n: any) =>
+                n.id !== id &&
+                n.group !== 'tag' &&
+                n.roomId === current.roomId &&
+                n.shelfId === current.shelfId &&
+                !seenDirect.has(n.id)
+            )
+            .slice(0, 6)
+        : [];
+
+      // Connected rooms via direct links or tag-linked neighbors
+      const connectedRoomIds = new Set<string>();
+      for (const item of [...incoming, ...outgoing]) {
+        if (item.node.roomId && item.node.roomId !== current?.roomId) connectedRoomIds.add(item.node.roomId);
+      }
+      for (const n of viaTags) {
+        if (n.roomId && n.roomId !== current?.roomId) connectedRoomIds.add(n.roomId);
+      }
+      const connectedRooms = Array.from(connectedRoomIds)
+        .map((rid) => roomMap.get(rid))
+        .filter(Boolean)
+        .slice(0, 5);
+
+      const topics = Array.from(tagIds)
         .map((x) => map.get(x))
         .filter(Boolean);
 
-      if (!related.length && !topics.length) {
+      const sections: string[] = [];
+
+      const renderNodePill = (n: any, prefix = '') =>
+        `<a href="${safeHref(n.url)}" class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--accent)] transition-colors">` +
+        (prefix ? `<span class="font-mono text-[10px] text-[var(--muted)] shrink-0">${prefix}</span>` : '') +
+        `<span class="text-[10px] uppercase tracking-wider text-[var(--accent)] font-bold whitespace-nowrap shrink-0">${esc(n.group)}</span>` +
+        `<span class="min-w-0">${esc(n.label)}</span></a>`;
+
+      const directCombined = [
+        ...incoming.map((x) => renderNodePill(x.node, '←')),
+        ...outgoing.map((x) => renderNodePill(x.node, x.dir === 'out' ? '→' : '')),
+      ].slice(0, 8);
+
+      if (directCombined.length) {
+        sections.push(
+          `<div><p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">Backlinks &amp; Direct Links</p><div class="flex flex-wrap gap-2">${directCombined.join('')}</div></div>`
+        );
+      }
+
+      if (sameShelf.length) {
+        sections.push(
+          `<div><p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">On the Same Shelf${curShelf ? ` · ${esc(curShelf.title)}` : ''}</p><div class="flex flex-wrap gap-2">${sameShelf.map((n: any) => renderNodePill(n)).join('')}</div></div>`
+        );
+      }
+
+      if (!directCombined.length && viaTags.length) {
+        sections.push(
+          `<div><p class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">Related via Topics</p><div class="flex flex-wrap gap-2">${viaTags.slice(0, 6).map((n: any) => renderNodePill(n)).join('')}</div></div>`
+        );
+      }
+
+      if (connectedRooms.length || topics.length) {
+        const roomPills = connectedRooms
+          .map(
+            (r: any) =>
+              `<a href="/graph/?palace=1&room=${encodeURIComponent(r.id)}" class="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-0.5 text-[11px] text-[var(--ink)] hover:border-[var(--accent)] transition-colors">${esc(r.icon || '🏛')} <span>${esc(r.title)}</span></a>`
+          )
+          .join('');
+        const topicPills = topics
+          .slice(0, 6)
+          .map((t: any) => `<span class="chip">${esc(t.label)}</span>`)
+          .join('');
+        sections.push(
+          `<div class="flex flex-wrap items-center gap-1.5 pt-1">` +
+            (roomPills ? `<span class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] mr-1">Connected Rooms</span>${roomPills}` : '') +
+            (topicPills ? `<span class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] ml-1 mr-1">Topics</span>${topicPills}` : '') +
+            `</div>`
+        );
+      }
+
+      if (!curRoom && !sections.length) {
         el.classList.add('hidden');
         return;
       }
 
-      const badges = related
-        .slice(0, 8)
-        .map(
-          (n) =>
-            `<a href="${n.url}" class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--accent)] transition-colors">
-              <span class="text-[10px] uppercase tracking-wider text-[var(--accent)] font-bold">${n.group}</span>
-              <span>${n.label}</span>
-            </a>`
-        )
-        .join('');
-
-      const topicBadges = topics
-        .slice(0, 6)
-        .map((t: any) => `<span class="chip">${t.label}</span>`)
-        .join('');
-
-      container.innerHTML = badges + (topicBadges ? `<div class="w-full flex flex-wrap gap-1.5 pt-2">${topicBadges}</div>` : '');
+      container.innerHTML = sections.length
+        ? sections.join('')
+        : `<p class="text-xs text-[var(--muted)]">No linked notes yet — add <code>[[wikilinks]]</code> or tags to grow connections in this room.</p>`;
     } catch {
       el.classList.add('hidden');
     }

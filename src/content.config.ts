@@ -71,6 +71,8 @@ const sheets = defineCollection({
     difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
     pages: z.array(z.string()).min(1),
     practiceNotes: z.string().optional(),
+    targetBpm: z.number().min(30).max(240).optional(),
+    lastPracticed: z.string().optional(),
     referenceUrl: z.string().url().optional(),
     tags: z.array(z.string()).default([]),
     dateAdded: z.coerce.date(),

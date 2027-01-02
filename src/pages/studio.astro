@@ -1,5 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import palaceRoomsSeed from '../data/palace-rooms.json';
+import StudioEntryPreviewModal from '../components/studio/StudioEntryPreviewModal.astro';
+import StudioHistoryModal from '../components/studio/StudioHistoryModal.astro';
+import StudioGardenerModal from '../components/studio/StudioGardenerModal.astro';
+import StudioBookmarksModal from '../components/studio/StudioBookmarksModal.astro';
+import StudioMemoryModal from '../components/studio/StudioMemoryModal.astro';
+import StudioQuickCaptureModal from '../components/studio/StudioQuickCaptureModal.astro';
+import StudioPublishQueueModal from '../components/studio/StudioPublishQueueModal.astro';
+import StudioQuickSwitcherModal from '../components/studio/StudioQuickSwitcherModal.astro';
+import StudioDialogModal from '../components/studio/StudioDialogModal.astro';
+import StudioAiSheetModal from '../components/studio/StudioAiSheetModal.astro';
+import StudioMessagesModal from '../components/studio/StudioMessagesModal.astro';
+import StudioInsightsModal from '../components/studio/StudioInsightsModal.astro';
+import StudioBriefModal from '../components/studio/StudioBriefModal.astro';
 ---
 
 <BaseLayout title="Studio | Kuan-Hsien Wu" noindex>
@@ -251,6 +265,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   <button type="button" id="studio-weekly-digest-btn" data-llm-only class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🗓</span><span>Weekly Journal Digest</span>
                   </button>
+                  <button type="button" id="studio-bookmarks-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🔖</span><span>Bookmarks Queue</span>
+                  </button>
+                  <a href="/api/edit/export-vault" id="studio-vault-zip-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span>🗂</span><span>Export Vault MD+JSON (.zip)</span>
+                  </a>
                   <a href="/api/edit/export-backup" id="studio-backup-zip-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>📦</span><span>Export Full Backup (.zip)</span>
                   </a>
@@ -263,6 +283,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                   </button>
                   <button type="button" id="studio-menu-cat-toggle" data-cat-toggle-btn class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🐱 Cat: ON</span>
+                  </button>
+                  <button type="button" id="studio-menu-hand-toggle" data-handedness-toggle class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
+                    <span data-handedness-label>🤚 Hand: Right</span>
                   </button>
                   <button type="button" id="studio-revoke-devices" class="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface)] cursor-pointer text-[var(--text)] flex items-center gap-2">
                     <span>🔐</span><span>Revoke Trusted Browsers</span>
@@ -333,6 +356,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <button type="button" class="pill-filter py-2 text-xs justify-center" data-mobile-pane="sidebar">☰ Entries List</button>
         <button type="button" class="pill-filter is-active py-2 text-xs justify-center" data-mobile-pane="canvas">✎ Active Editor</button>
       </div>
+
+      <!-- ADHD-Friendly "Today's Review" Action Strip (auto-hidden when empty or dismissed) -->
+      <section id="studio-today-review" class="hidden rounded-2xl border border-[var(--accent-soft)]/70 bg-[var(--surface)]/70 px-3.5 py-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-semibold text-[var(--ink)]">✨ Today&apos;s Review</span>
+            <span id="studio-review-summary" class="font-mono text-[10.5px] text-[var(--muted)] truncate"></span>
+          </div>
+          <button type="button" id="studio-review-dismiss" class="text-[var(--muted)] hover:text-[var(--ink)] px-1.5 py-0.5 cursor-pointer" aria-label="Dismiss today's review">✕</button>
+        </div>
+        <div id="studio-review-items" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </section>
 
       <div id="studio-grid" class="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] items-start">
         <!-- SPACIOUS DEDICATED ENTRIES SIDEBAR (100% devoted to browsing & selecting entries!) -->
@@ -2496,6 +2531,62 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
                     </div>
                   </div>
 
+                  <!-- Sub-panel B2: Optional Dense Embeddings API (/v1/embeddings, OFF by default) -->
+                  <div class="pt-4 border-t border-[var(--line)] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🧲 Dense Embeddings API <span class="font-mono normal-case text-[10px]">(Stage 05c · /v1/embeddings)</span></h3>
+                        <p class="text-[11px] text-[var(--muted)] mt-0.5">Optional OpenAI-compatible vectors stored in rebuildable SQLite (<code class="font-mono text-[10px]">palace_embeddings</code>) blended with BM25 via RRF.</p>
+                      </div>
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-[var(--ink)] cursor-pointer shrink-0">
+                        <input type="checkbox" id="llm-emb-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                        <span id="llm-emb-toggle-label">OFF</span>
+                      </label>
+                    </div>
+                    <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+                      <input type="text" id="llm-emb-url" placeholder="http://127.0.0.1:18083/v1" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <input type="text" id="llm-emb-model" placeholder="Model (e.g. bge-m3 or auto)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <input type="password" id="llm-emb-key" autocomplete="off" placeholder="Bearer API key (optional)" class="rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="emb-test-btn" class="btn btn-secondary min-h-[2.2rem] px-3 text-xs">🧪 Test Embeddings</button>
+                        <button type="button" id="emb-sync-btn" class="btn btn-primary min-h-[2.2rem] px-3 text-xs">⚡ Sync Palace Vectors</button>
+                      </div>
+                    </div>
+                    <p id="llm-emb-key-badge" class="text-[11px] font-mono text-[var(--muted)]">(no key saved)</p>
+                    <pre id="emb-test-output" class="hidden rounded-xl border border-[var(--line)] bg-[var(--card)] p-2.5 font-mono text-[11px] text-[var(--text)] whitespace-pre-wrap max-h-40 overflow-auto"></pre>
+                  </div>
+
+                  <!-- Sub-panel B3: Rule-Based Model Routing Gateway (Priority 5, Shadow Mode) -->
+                  <div class="pt-4 border-t border-[var(--line)] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">🚦 Model Routing Gateway <span class="font-mono normal-case text-[10px]">(Priority 5 · Shadow Mode)</span></h3>
+                        <p class="text-[11px] text-[var(--muted)] mt-0.5">Optional rules sending short public lookups to a fast model while pinning tools, images, and private owner prompts to the primary model.</p>
+                      </div>
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-[var(--ink)] cursor-pointer shrink-0">
+                        <input type="checkbox" id="llm-route-enabled" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                        <span>Enable Router</span>
+                      </label>
+                    </div>
+                    <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
+                      <input type="text" id="llm-route-fast-url" placeholder="Fast model URL (e.g. http://127.0.0.1:18084/v1)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <input type="text" id="llm-route-fast-model" placeholder="Fast model name (e.g. qwen-3b)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
+                        <input type="checkbox" id="llm-route-shadow" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                        <span>Shadow Mode (log only, keep primary live)</span>
+                      </label>
+                      <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
+                        <input type="checkbox" id="llm-route-allow-priv" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                        <span>Allow private owner prompts on fast model</span>
+                      </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                      <input type="text" id="route-test-query" value="Where is Kuan-Hsien based?" class="flex-1 min-w-[180px] rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs font-mono text-[var(--ink)]" />
+                      <button type="button" id="route-test-btn" class="btn btn-secondary min-h-[2.2rem] px-3 text-xs shrink-0">🧪 Dry-Run Route</button>
+                    </div>
+                    <pre id="route-test-output" class="hidden rounded-xl border border-[var(--line)] bg-[var(--card)] p-2.5 font-mono text-[11px] text-[var(--text)] whitespace-pre-wrap"></pre>
+                  </div>
+
                   <!-- Sub-panel C: Persistent Agent Memory -->
                   <div class="pt-4 border-t border-[var(--line)] space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3316,184 +3407,13 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
       </div>
     </div>
   </div>
-  <!-- Rendered Entry Quick-Preview Popup (Phone Long-Press · PC Hover 👁 / Space / Right-Click) -->
-  <div
-    id="studio-entry-preview-modal"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="ep-title"
-  >
-    <div id="ep-sheet" class="card w-full sm:max-w-2xl max-h-[88dvh] sm:max-h-[85vh] rounded-b-none sm:rounded-2xl shadow-[var(--shadow-lg)] flex flex-col overflow-hidden bg-[var(--card)] transition-transform duration-150">
-      <!-- Mobile Swipe-Down Handle -->
-      <div class="sm:hidden shrink-0 pt-2 pb-0.5 bg-[var(--surface)]/80 flex justify-center" aria-hidden="true">
-        <span class="w-10 h-1 rounded-full bg-[var(--line-strong)]"></span>
-      </div>
-      <!-- Header -->
-      <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-start justify-between gap-3">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-1.5 mb-1">
-            <span id="ep-kind" class="chip text-[11px]">Entry</span>
-            <span id="ep-date" class="font-mono text-[11px] text-[var(--muted)]"></span>
-            <span id="ep-live-badge" class="hidden rounded-full bg-[var(--accent-tint)] border border-[var(--accent-soft)]/50 px-2 py-0.5 text-[10px] font-mono text-[var(--accent)]">Editing now</span>
-          </div>
-          <h2 id="ep-title" class="text-lg sm:text-xl font-serif-editorial text-[var(--ink)] leading-snug line-clamp-2">Preview</h2>
-          <p id="ep-path" class="font-mono text-[10px] text-[var(--muted)] truncate mt-0.5"></p>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            id="ep-prev"
-            class="h-9 w-9 sm:h-8 sm:w-8 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-35 cursor-pointer grid place-items-center"
-            title="Previous entry (←)"
-            aria-label="Previous entry"
-          >‹</button>
-          <button
-            type="button"
-            id="ep-next"
-            class="h-9 w-9 sm:h-8 sm:w-8 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-35 cursor-pointer grid place-items-center"
-            title="Next entry (→)"
-            aria-label="Next entry"
-          >›</button>
-          <button
-            type="button"
-            id="ep-close"
-            class="h-9 w-9 sm:h-8 sm:w-8 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer grid place-items-center ml-0.5"
-            title="Close preview (Esc)"
-            aria-label="Close preview"
-          >✕</button>
-        </div>
-      </div>
+  <StudioEntryPreviewModal />
 
-      <!-- Scrollable Rendered Content -->
-      <div id="ep-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
-        <p class="text-xs text-[var(--muted)]">Loading rendered preview…</p>
-      </div>
+  <StudioHistoryModal />
 
-      <!-- Footer Action Bar -->
-      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2">
-        <a
-          id="ep-live-link"
-          href="/"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-secondary min-h-[2.25rem] py-1 px-3 text-xs shrink-0"
-        >
-          Live Page ↗
-        </a>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="ep-kitty-btn"
-            class="icon-btn bg-[var(--accent-tint)] border-[var(--accent-soft)] text-[var(--accent)]"
-            title="Open Kitty AI Assistant alongside this entry"
-            aria-label="Open Kitty AI Assistant"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            id="ep-close-btn"
-            class="hidden sm:inline-flex btn btn-ghost min-h-[2.25rem] py-1 px-3 text-xs"
-          >
-            Close
-          </button>
-          <button
-            type="button"
-            id="ep-open-editor"
-            class="btn btn-primary min-h-[2.25rem] py-1 px-4 text-xs"
-          >
-            ✎ Edit
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <StudioQuickSwitcherModal />
 
-  <!-- Git Version History & Restore Modal -->
-  <div
-    id="studio-history-modal"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="hist-title"
-  >
-    <div class="card w-full sm:max-w-3xl max-h-[88dvh] sm:max-h-[84vh] rounded-b-none sm:rounded-2xl shadow-[var(--shadow-lg)] flex flex-col overflow-hidden bg-[var(--card)]">
-      <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h2 id="hist-title" class="text-lg sm:text-xl font-serif-editorial text-[var(--ink)]">Version History</h2>
-          <p id="hist-path" class="font-mono text-[11px] text-[var(--muted)] truncate"></p>
-        </div>
-        <button type="button" id="hist-close" class="h-9 w-9 sm:h-8 sm:w-8 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer grid place-items-center" aria-label="Close history">✕</button>
-      </div>
-      <div class="flex-1 min-h-0 grid sm:grid-cols-[240px_minmax(0,1fr)] overflow-hidden">
-        <div id="hist-list" class="border-b sm:border-b-0 sm:border-r border-[var(--line)] overflow-y-auto max-h-48 sm:max-h-none p-2 space-y-1 bg-[var(--surface)]/40"></div>
-        <div class="flex flex-col min-h-0 overflow-hidden">
-          <div id="hist-diff-wrap" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 bg-[var(--bg)] font-mono text-[11px] leading-relaxed">
-            <p class="text-[var(--muted)]">Select a snapshot to inspect changes compared to the current file.</p>
-          </div>
-          <div class="shrink-0 px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/70 flex flex-wrap items-center justify-between gap-2">
-            <span id="hist-selected-meta" class="font-mono text-[11px] text-[var(--muted)] truncate"></span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="hist-restore-btn" class="btn btn-secondary min-h-[2.2rem] py-1 px-3 text-xs shrink-0" disabled>
-                ↺ Restore Draft
-              </button>
-              <button type="button" id="history-restore-publish-btn" class="btn btn-primary min-h-[2.2rem] py-1 px-3.5 text-xs shrink-0" disabled>
-                ↺ Restore &amp; Publish Live
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Studio Ctrl/Cmd+K Quick Switcher -->
-  <div
-    id="studio-quick-switcher"
-    class="fixed inset-0 z-50 hidden items-start justify-center bg-black/55 backdrop-blur-xs pt-[10vh] px-3 sm:px-4"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Studio Quick Switcher"
-  >
-    <div class="card w-full max-w-xl shadow-[var(--shadow-lg)] overflow-hidden bg-[var(--card)]">
-      <div class="p-3 border-b border-[var(--line)] flex items-center gap-2 bg-[var(--surface)]/60">
-        <span class="text-xs font-mono text-[var(--muted)]">⌘K</span>
-        <input
-          type="text"
-          id="studio-qs-input"
-          autocomplete="off"
-          placeholder="Jump to any note, project, cat photo, sheet, or command…"
-          class="flex-1 bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
-        />
-        <button type="button" id="studio-qs-close" class="text-xs font-mono text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded px-1.5 py-0.5 cursor-pointer">Esc</button>
-      </div>
-      <div id="studio-qs-list" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
-    </div>
-  </div>
-
-  <!-- Styled In-App Confirm / Prompt Modal (Replaces native alert/confirm/prompt) -->
-  <div
-    id="studio-dialog-modal"
-    class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="dlg-title"
-  >
-    <form id="dlg-form" class="card w-full max-w-md p-5 space-y-3.5 shadow-[var(--shadow-lg)] bg-[var(--card)]">
-      <h2 id="dlg-title" class="text-lg font-serif-editorial text-[var(--ink)]">Confirm</h2>
-      <p id="dlg-message" class="text-xs sm:text-sm text-[var(--text)] leading-relaxed"></p>
-      <div id="dlg-input-wrap" class="hidden">
-        <input type="text" id="dlg-input" class="field-control text-sm" />
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" id="dlg-cancel" class="btn btn-secondary min-h-[2.2rem] py-1 px-3.5 text-xs">Cancel</button>
-        <button type="submit" id="dlg-confirm" class="btn btn-primary min-h-[2.2rem] py-1 px-4 text-xs">Confirm</button>
-      </div>
-    </form>
-  </div>
+  <StudioDialogModal />
 
   <!-- JupyterLab-Style Floating Media & Wikilink Autocomplete Popup -->
   <div
@@ -3511,326 +3431,19 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     aria-label="In-cell AI slash commands"
   ></div>
 
-  <!-- Phone Thumb-Zone Bottom Sheet / PC Quick Modal for In-Cell AI Actions -->
-  <div
-    id="studio-ai-sheet"
-    class="kb-sheet-overlay fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
-    style="bottom: var(--kb-offset, 0px);"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Cell AI Quick Actions"
-  >
-    <div
-      class="kb-sheet-card w-full sm:max-w-lg max-h-[86dvh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
-    >
-      <div class="px-4 pt-4 pb-2.5 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-start justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <p class="eyebrow">Writing Assistant · Replace / Append / Copy</p>
-          <h3 id="studio-ai-sheet-title" class="text-base sm:text-lg font-semibold text-[var(--ink)] mt-0.5 truncate">✦ Cell AI Actions</h3>
-        </div>
-        <button type="button" id="studio-ai-sheet-close" class="btn btn-ghost min-h-[2rem] px-2 text-sm shrink-0" aria-label="Close AI actions">✕</button>
-      </div>
+  <StudioAiSheetModal />
 
-      <div class="flex-1 overflow-y-auto min-h-0 p-4 space-y-3">
-        <!-- 2-Column Thumb-Friendly Action Grid (All 10 Writing Actions, Phone >= 44px!) -->
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <button type="button" data-sheet-ai="fix_typos" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">✓ Fix Typos</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Clean typing &amp; voice STT</div>
-          </button>
-          <button type="button" data-sheet-ai="grammar" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">🔍 Grammar &amp; Style</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Fix grammar, tone &amp; flow</div>
-          </button>
-          <button type="button" data-sheet-ai="grammar_notes" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">📋 Grammar Notes</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Before → After bullets</div>
-          </button>
-          <button type="button" data-sheet-ai="organize" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">🗂 Organize</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Structure rough thoughts</div>
-          </button>
-          <button type="button" data-sheet-ai="summarize" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">✨ Summarize</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Distill messy notes/audio</div>
-          </button>
-          <button type="button" data-sheet-ai="continue" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">➜ Continue</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Keep writing from end</div>
-          </button>
-          <button type="button" data-sheet-ai="draft" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">📝 Expand</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Flesh out rough bullets</div>
-          </button>
-          <button type="button" data-sheet-ai="polish" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">🪄 Polish</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Sharper editorial flow</div>
-          </button>
-          <button type="button" data-sheet-ai="translate" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">🌐 EN↔繁中</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Bilingual translation</div>
-          </button>
-          <button type="button" data-sheet-ai="cite" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">🔗 Auto-Link</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Insert real [[wikilinks]]</div>
-          </button>
-        </div>
+  <StudioGardenerModal />
 
-        <!-- Side Tools: /btw & Image AI (matched 2-line left-aligned card style) -->
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <button type="button" id="studio-ai-sheet-btw" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">💬 Quick Discuss</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Ephemeral /btw side chat</div>
-          </button>
-          <button type="button" id="studio-ai-sheet-image" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
-            <div class="font-semibold text-[var(--ink)]">📷 Write from Image</div>
-            <div class="text-[10.5px] text-[var(--muted)]">Caption, paragraph or OCR</div>
-          </button>
-        </div>
+  <StudioBookmarksModal />
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-xs">
-          <button type="button" id="studio-ai-sheet-speak" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
-            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
-            <span>Dictate Here</span>
-          </button>
-          <button type="button" id="studio-ai-sheet-noir" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
-            <span>Open in Noir Chat ↗</span>
-          </button>
-        </div>
-      </div>
+  <StudioMemoryModal />
 
-      <!-- Pinned Custom Instruction Row with Voice (rides right above phone keyboard!) -->
-      <form id="studio-ai-custom-form" class="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/85 flex items-center gap-1.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-        <button type="button" id="studio-ai-custom-mic" class="btn btn-secondary min-h-[2.5rem] sm:min-h-[2.15rem] w-[2.5rem] sm:w-[2.15rem] px-0 text-xs rounded-lg shrink-0" title="Dictate custom instruction" aria-label="Dictate custom instruction">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
-        </button>
-        <input
-          type="text"
-          id="studio-ai-custom-input"
-          enterkeyhint="send"
-          placeholder="Or tell AI how to edit this block…"
-          class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
-        />
-        <button type="submit" class="btn btn-primary min-h-[2.5rem] sm:min-h-[2.15rem] px-3.5 text-xs rounded-xl shrink-0">
-          Run ✦
-        </button>
-      </form>
-    </div>
-  </div>
+  <StudioMessagesModal />
 
-  <!-- Proactive AI Site Gardener Modal (PC centered / Phone bottom-sheet, approval-gated Noir fixes!) -->
-  <div
-    id="studio-gardener-modal"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Proactive AI Site Gardener"
-  >
-    <div
-      class="w-full sm:max-w-xl max-h-[86vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
-      style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
-    >
-      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <p class="eyebrow text-[var(--ok)]">Proactive Vault Audit</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)] flex items-center gap-2">
-            <span>🌿 AI Site Gardener</span>
-            <span id="gardener-score-badge" class="rounded-full bg-[var(--ok-tint)] border border-[var(--ok)]/40 px-2 py-0.5 text-[11px] font-mono text-[var(--ok)]">Scanning…</span>
-          </h3>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="gardener-refresh-btn" class="btn btn-secondary min-h-[2.1rem] py-0.5 px-2.5 text-xs">↻ Re-scan</button>
-          <button type="button" id="gardener-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Site Gardener">✕</button>
-        </div>
-      </div>
+  <StudioInsightsModal />
 
-      <div id="gardener-body" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 text-xs">
-        <p class="text-[var(--muted)]">Scanning projects, notes, [[wikilinks]], sparks, and uploaded media…</p>
-      </div>
-
-      <div class="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/70 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-        <span class="text-[11px] text-[var(--muted)]">All AI fixes use surgical patches; deletions always ask approval.</span>
-        <div class="flex items-center gap-2">
-          <button type="button" id="gardener-weekly-btn" class="btn btn-secondary min-h-[2.2rem] py-1 px-3 text-xs">
-            🗓 Weekly Digest
-          </button>
-          <button type="button" id="gardener-fix-all-btn" class="btn btn-primary min-h-[2.2rem] py-1 px-3.5 text-xs">
-            ✦ Garden with <span data-cat-name-only>Noir</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Track E2 + ADR-009: Noir Memory Palace Modal (Rooms & Loci · Sleep Consolidation · Typed Memories) -->
-  <div
-    id="studio-memory-modal"
-    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Noir Memory Palace"
-  >
-    <div
-      class="w-full sm:max-w-2xl max-h-[88vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
-      style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
-    >
-      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <p class="eyebrow">ADR-009 · Spatial SQLite RAG</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🏛 Noir Memory Palace</h3>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <a href="/graph/?palace=1" class="btn btn-secondary min-h-[2rem] py-0.5 px-2.5 text-[11px] font-mono">Palace Map ↗</a>
-          <button type="button" id="memory-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Memory Palace">✕</button>
-        </div>
-      </div>
-
-      <!-- 3-Tab Switcher -->
-      <div class="px-4 pt-2.5 pb-2 border-b border-[var(--line)] bg-[var(--surface)]/40 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 shrink-0" role="tablist" aria-label="Memory Palace sections">
-        <button type="button" role="tab" data-palace-tab="rooms" aria-selected="true" class="btn btn-primary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🏛 Rooms</button>
-        <button type="button" role="tab" data-palace-tab="consolidate" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs inline-flex items-center gap-1 whitespace-nowrap shrink-0">
-          <span>🌙 Consolidate</span>
-          <span id="palace-pending-pill" class="hidden rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/35 px-1.5 text-[10px] font-mono font-bold">0</span>
-        </button>
-        <button type="button" role="tab" data-palace-tab="memories" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🧠 Memories</button>
-      </div>
-
-      <div class="p-4 flex-1 min-h-0 overflow-y-auto text-xs space-y-3">
-        <!-- Tab 1: Rooms & Loci -->
-        <div id="palace-panel-rooms" class="space-y-3">
-          <div id="palace-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-          <div id="palace-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          <details id="palace-add-room-det" class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/60 p-3">
-            <summary class="cursor-pointer font-medium text-[var(--ink)] text-xs">+ Add or Edit Room</summary>
-            <form id="palace-room-form" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="palace-room-id" placeholder="room-id (e.g. audio-lab)" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
-              <input type="text" id="palace-room-title" placeholder="Room title" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
-              <div class="flex gap-2">
-                <input type="text" id="palace-room-icon" placeholder="Icon" value="🏛" class="w-16 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-center text-[var(--ink)]" />
-                <input type="color" id="palace-room-color" value="#14b8a6" aria-label="Room color" class="h-[2.3rem] w-14 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-0.5 cursor-pointer" />
-                <select id="palace-room-wing" aria-label="Room visibility wing" class="flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2 py-2 text-base sm:text-xs text-[var(--ink)]">
-                  <option value="public">Public Wing</option>
-                  <option value="private">Private Wing</option>
-                </select>
-              </div>
-              <input type="text" id="palace-room-keywords" placeholder="keywords (comma-separated, EN/中文)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
-              <input type="text" id="palace-room-summary" placeholder="Short room summary" class="sm:col-span-2 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
-              <div class="sm:col-span-2 flex justify-end">
-                <button type="submit" class="btn btn-primary min-h-[2.2rem] px-3.5 text-xs">Save Room</button>
-              </div>
-            </form>
-          </details>
-        </div>
-
-        <!-- Tab 2: Sleep Consolidation Queue -->
-        <div id="palace-panel-consolidate" class="hidden space-y-3">
-          <div id="palace-spark-whisper" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-3">
-            <div class="min-w-0">
-              <p class="font-medium text-[var(--ink)]">Manual Sleep Consolidation</p>
-              <p class="text-[11px] text-[var(--muted)] mt-0.5">Clusters ungrouped sparks, flags expired goals (&gt;30d), and suggests missing wikilinks. Proposals never edit files without your 1-tap approval.</p>
-            </div>
-            <button type="button" id="palace-run-consolidate-btn" class="btn btn-primary min-h-[2.3rem] px-3.5 text-xs shrink-0">🌙 Run Sleep Consolidation</button>
-          </div>
-          <div id="palace-proposals-list" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Tab 3: Typed Memories (noir-memory.json) -->
-        <div id="palace-panel-memories" class="hidden space-y-3">
-          <p class="text-[var(--muted)] leading-relaxed">
-            Noir injects these preferences into every Co-Work, AI Assist, and Crystallizer session. Add your writing tone, bilingual rules, or active goals — delete any item anytime.
-          </p>
-          <form id="memory-add-form" class="flex flex-col sm:flex-row gap-2">
-            <select id="memory-cat-sel" aria-label="Memory category" class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]">
-              <option value="style">Style</option>
-              <option value="goal">Goal</option>
-              <option value="workflow">Workflow</option>
-              <option value="personal">Personal</option>
-            </select>
-            <input
-              type="text"
-              id="memory-text-input"
-              placeholder="e.g. Always keep diaries warm & bilingual (EN + 繁體中文)…"
-              class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
-            />
-            <button type="submit" class="btn btn-primary min-h-[2.6rem] sm:min-h-[2.1rem] px-3.5 text-xs shrink-0">+ Save</button>
-          </form>
-          <div id="memory-list" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Contact Messages Private Inbox Modal -->
-  <div id="studio-messages-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-label="Contact Messages Inbox">
-    <div class="w-full sm:max-w-xl max-h-[85vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <p class="eyebrow">Private Inbox</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">📬 Contact Messages</h3>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="msg-mark-all-read" class="btn btn-secondary min-h-[2rem] py-0.5 px-2.5 text-xs">✓ Mark all read</button>
-          <button type="button" id="msg-close-btn" class="btn btn-ghost min-h-[2rem] px-2 text-sm" aria-label="Close Messages">✕</button>
-        </div>
-      </div>
-      <div id="studio-messages-list" class="p-4 space-y-2.5 flex-1 min-h-0 overflow-y-auto text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Track D: Privacy-First Owner Telemetry Modal (Zero Cookies / Zero Third-Party Trackers) -->
-  <div id="studio-insights-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-label="Privacy-First Visitor Insights">
-    <div class="w-full sm:max-w-xl max-h-[85vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-      <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <p class="eyebrow">Zero-Cookie Local Telemetry</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">📊 Visitor Insights</h3>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="insights-refresh-btn" class="btn btn-secondary min-h-[2rem] py-0.5 px-2.5 text-xs">↻ Refresh</button>
-          <button type="button" id="insights-close-btn" class="btn btn-ghost min-h-[2rem] px-2 text-sm" aria-label="Close Insights">✕</button>
-        </div>
-      </div>
-      <div id="studio-insights-body" class="p-4 space-y-4 flex-1 min-h-0 overflow-y-auto text-xs"></div>
-    </div>
-  </div>
-
-  <!-- Track D: 1-Click Shareable Recruiter Brief Link Generator -->
-  <div id="studio-brief-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-label="Recruiter Brief Link Generator">
-    <div class="w-full sm:max-w-lg card rounded-b-none sm:rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-lg)] border-[var(--line-strong)]" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <p class="eyebrow">Track D · Career Conversion</p>
-          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🎯 Generate Tailored Recruiter Link</h3>
-        </div>
-        <button type="button" id="brief-close-btn" class="btn btn-ghost min-h-[2rem] px-2 text-sm" aria-label="Close Brief Generator">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <label class="block font-semibold text-[var(--ink)]">
-          Company / Team Name
-          <input type="text" id="brief-company" placeholder="e.g. NVIDIA Jetson Team" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]" />
-        </label>
-        <label class="block font-semibold text-[var(--ink)]">
-          Focus Lens
-          <select id="brief-lens" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]">
-            <option value="llm">LLM &amp; Agentic AI</option>
-            <option value="cv">Computer Vision &amp; Edge</option>
-            <option value="physics">Physics &amp; Research</option>
-            <option value="all">All Experience</option>
-          </select>
-        </label>
-        <label class="block font-semibold text-[var(--ink)]">
-          Key Role Keywords (optional — auto-highlights matching bullets)
-          <input type="text" id="brief-jd" placeholder="e.g. Python, RAG, VLM, YOLO, OpenVINO, Docker" class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]" />
-        </label>
-        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2.5 font-mono text-[11px] text-[var(--ink)] break-all" id="brief-url-preview"></div>
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-          <a id="brief-open-link" href="/resume/" target="_blank" rel="noopener" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2.1rem] px-3 text-xs">Preview ↗</a>
-          <button type="button" id="brief-copy-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.1rem] px-4 text-xs">📋 Copy Shareable Link</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <StudioBriefModal />
 
   <!-- Phone Editor 1-Thumb Bottom Dock (Center accent CTA matches Viewer #mobile-bottom-dock!) -->
   <nav
@@ -3873,120 +3486,9 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     </div>
   </nav>
 
-  <!-- Quick Capture Modal / Mobile Bottom Sheet (Voice Dump · URL Clipper · Photo) -->
-  <div id="studio-quick-capture-modal" class="kb-sheet-overlay hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-0 sm:p-4 items-end sm:items-center justify-center" style="bottom: var(--kb-offset, 0px);" role="dialog" aria-modal="true" aria-label="Quick Capture">
-    <div class="kb-sheet-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] space-y-3.5 max-h-[88dvh] overflow-y-auto">
-      <div class="mx-auto sm:hidden h-1 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden="true"></div>
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <p class="eyebrow">Lazy Capture · Private by default</p>
-          <h2 class="text-lg font-semibold text-[var(--ink)]">Quick Capture</h2>
-        </div>
-        <button type="button" id="qc-close-btn" class="icon-btn-sm bg-[var(--surface)] text-[var(--muted)]" aria-label="Close Quick Capture">✕</button>
-      </div>
-      <div class="grid grid-cols-3 gap-1.5 text-xs" role="tablist">
-        <button type="button" data-qc-tab="voice" class="qc-tab pill-filter is-active min-h-[2.5rem] justify-center font-semibold">🎙 Thought</button>
-        <button type="button" data-qc-tab="url" class="qc-tab pill-filter min-h-[2.5rem] justify-center font-semibold">🔗 Clip URL</button>
-        <button type="button" data-qc-tab="photo" class="qc-tab pill-filter min-h-[2.5rem] justify-center font-semibold">📷 Photo</button>
-      </div>
+  <StudioQuickCaptureModal />
 
-      <!-- Tab 1: Voice / Thought Dump -->
-      <div id="qc-panel-voice" class="space-y-3">
-        <textarea id="qc-voice-text" rows="4" class="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] p-3 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" placeholder="Speak or type messy thoughts — Noir will organize &amp; draft a note…"></textarea>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
-            <input type="checkbox" id="qc-voice-draft" checked class="h-4 w-4 accent-[var(--accent)]" />
-            <span>🔒 Private Draft</span>
-          </label>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="qc-voice-mic" class="tool-btn h-10 px-3 text-xs" aria-label="Dictate thought (tap quick, hold for long recording)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-              <span>Dictate</span>
-            </button>
-            <button type="button" id="qc-voice-ai" data-llm-only class="tool-btn h-10 px-3 text-xs text-[var(--accent)]" title="AI Generate / Refine Thought (or write from image)" aria-label="AI generate thought">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
-              <span>AI</span>
-            </button>
-          </div>
-        </div>
-        <div id="qc-voice-ai-host"></div>
-        <p id="qc-voice-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="qc-save-spark-btn" class="btn btn-secondary min-h-[2.75rem] text-xs">⚡ Save as Spark</button>
-          <button type="button" id="qc-crystallize-btn" class="btn btn-primary min-h-[2.75rem] text-xs">✨ Draft Private Note</button>
-        </div>
-      </div>
-
-      <!-- Tab 2: Clip URL -> Reading Note -->
-      <div id="qc-panel-url" class="hidden space-y-3">
-        <input type="url" id="qc-url-input" enterkeyhint="go" placeholder="https://example.com/article" class="w-full min-h-[2.75rem] rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" />
-        <textarea id="qc-url-comment" rows="2" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" placeholder="Optional quick thought or why you saved this…"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
-            <input type="checkbox" id="qc-url-draft" checked class="h-4 w-4 accent-[var(--accent)]" />
-            <span>🔒 Private Draft</span>
-          </label>
-          <button type="button" id="qc-clip-run-btn" class="btn btn-primary min-h-[2.6rem] px-4 text-xs">🔗 Scrape &amp; Draft</button>
-        </div>
-        <p id="qc-url-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
-        <div id="qc-url-preview-wrap" class="hidden space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
-          <p id="qc-url-preview-title" class="font-semibold text-[var(--ink)]"></p>
-          <pre id="qc-url-preview-md" class="max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-[var(--text)]"></pre>
-          <button type="button" id="qc-url-save-btn" class="btn btn-primary w-full min-h-[2.6rem] text-xs">Save Clipped Note to Studio</button>
-        </div>
-      </div>
-
-      <!-- Tab 3: Quick Photo / Media Upload -->
-      <div id="qc-panel-photo" class="hidden space-y-3">
-        <select id="qc-photo-folder" class="w-full min-h-[2.6rem] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]">
-          <option value="uploads">Folder: uploads/</option>
-          <option value="cats">Folder: cats/</option>
-          <option value="sheets">Folder: sheets/</option>
-        </select>
-        <label class="btn btn-primary w-full min-h-[3.2rem] text-sm cursor-pointer inline-flex items-center justify-center gap-2">
-          <span>📷 Snap / Choose Photo</span>
-          <input type="file" id="qc-photo-input" accept="image/*" multiple class="hidden" />
-        </label>
-        <p id="qc-photo-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
-        <div id="qc-photo-result" class="hidden space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
-          <img id="qc-photo-preview" alt="Uploaded preview" class="w-full max-h-48 object-contain rounded-lg bg-[var(--card)] border border-[var(--line)]" />
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="qc-photo-insert-note" class="hidden tool-btn tool-btn-primary w-full h-10 text-xs justify-center">+ Insert in Active Note</button>
-            <button type="button" id="qc-photo-copy-md" class="tool-btn flex-1 h-10 text-xs">Copy Markdown</button>
-            <button type="button" id="qc-photo-open-media" class="tool-btn flex-1 h-10 text-xs">Open Media</button>
-            <button type="button" id="qc-photo-ai-write" data-llm-only class="tool-btn w-full h-10 text-xs text-[var(--accent)] border-[var(--accent-soft)]">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
-              <span>AI Write from Photo (Vision Pipeline)</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pending Publish Queue & Agent Audit Modal -->
-  <div id="studio-publish-queue-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-0 sm:p-4 items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Publish Queue and Audit">
-    <div class="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] space-y-3.5 max-h-[86dvh] flex flex-col">
-      <div class="mx-auto sm:hidden h-1 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden="true"></div>
-      <div class="flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <p class="eyebrow">Release Control</p>
-          <h2 class="text-lg font-semibold text-[var(--ink)]">Publish Queue &amp; Audit</h2>
-        </div>
-        <button type="button" id="pq-close-btn" class="icon-btn-sm bg-[var(--surface)] text-[var(--muted)]" aria-label="Close Publish Queue">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-1.5 text-xs shrink-0">
-        <button type="button" data-pq-tab="pending" class="pq-tab pill-filter is-active min-h-[2.45rem] justify-center font-semibold">Pending Changes</button>
-        <button type="button" data-pq-tab="audit" class="pq-tab pill-filter min-h-[2.45rem] justify-center font-semibold">Agent Audit Log</button>
-      </div>
-      <div id="pq-panel-pending" class="flex-1 min-h-0 overflow-y-auto space-y-2 text-xs"></div>
-      <div id="pq-panel-audit" class="hidden flex-1 min-h-0 overflow-y-auto space-y-2 text-xs"></div>
-      <div class="pt-2 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <p id="pq-status" class="text-xs text-[var(--muted)]"></p>
-        <button type="button" id="pq-publish-all-btn" class="btn btn-primary min-h-[2.6rem] px-4 text-xs">🚀 Publish All Live</button>
-      </div>
-    </div>
-  </div>
+  <StudioPublishQueueModal />
   <!-- Floating Non-Blocking Studio Action Toast -->
   <div
     id="studio-toast"
@@ -3997,10 +3499,13 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     <span id="studio-toast-icon" class="shrink-0 inline-flex items-center justify-center"></span>
     <span id="studio-toast-text" class="min-w-0 leading-snug"></span>
   </div>
+  <script id="palace-rooms-seed" type="application/json" set:html={JSON.stringify(palaceRoomsSeed)} />
 </BaseLayout>
 
 <script>
   import { attachVoiceController, type VoiceController } from '../lib/voiceInput';
+  import { initStudioBookmarks } from '../lib/studioBookmarks';
+  import { invalidateAuthStatus } from '../lib/authStatus';
   import { renderStudioMarkdown, splitBodyIntoCells, type WikiTarget } from '../lib/markdownPreview';
   import { CELL_AI_OPTIONS, runInlineCellDiff, type CellAiAction } from '../lib/cellAiHelper';
   import { openBtwPanel } from '../lib/btwPanel';
@@ -4142,6 +3647,11 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
   const studioSortSel = document.getElementById('studio-sort') as HTMLSelectElement | null;
   const mediaSortSel = document.getElementById('media-sort') as HTMLSelectElement | null;
   let currentPath = '';
+  let palaceRoomsCatalog: any[] = [];
+  try {
+    const seedEl = document.getElementById('palace-rooms-seed');
+    if (seedEl?.textContent) palaceRoomsCatalog = JSON.parse(seedEl.textContent) || [];
+  } catch {}
   let cells: { id: number; text: string; editing: boolean; collapsed?: boolean }[] = [];
   let activeCellId = 0;
   let nextCellId = 1;
@@ -5250,8 +4760,8 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     const hit = entries.find((e) => e.key === key);
     if (hit) {
       lines.splice(hit.startLine, hit.endLine - hit.startLine + 1, ...replacementLines);
-      fmEl.value = lines.join('\n').trim();
-    } else {
+      fmEl.value = lines.filter((l, i, arr) => l.length > 0 || (i > 0 && i < arr.length - 1)).join('\n').trim();
+    } else if (replacementLines.length > 0) {
       const base = fmEl.value.trim();
       fmEl.value = base ? `${base}\n${replacementLines.join('\n')}` : replacementLines.join('\n');
     }
@@ -5401,6 +4911,7 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     }
 
     entries.forEach((entry, idx) => {
+      if (entry.key === 'room' || entry.key === 'shelf') return;
       const row = document.createElement('div');
       row.className = 'flex flex-col gap-1';
 
@@ -5659,6 +5170,73 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
         },
       });
     });
+
+    // Memory Palace Placement (room / shelf dropdowns for src/content/* entries)
+    if (currentPath.startsWith('src/content/')) {
+      const pRow = document.createElement('div');
+      pRow.className = 'flex flex-col gap-1.5 pt-2 mt-1 border-t border-[var(--line)]';
+      pRow.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--ink)] flex items-center gap-1.5">
+            <span>🏛</span><span>Memory Palace Placement</span>
+          </span>
+          <span class="font-mono text-[10px] text-[var(--muted)]">room / shelf</span>
+        </div>
+      `;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+      const roomSel = document.createElement('select');
+      roomSel.dataset.fmPalaceRoom = '1';
+      roomSel.setAttribute('aria-label', 'Memory Palace Room');
+      roomSel.className = 'field-control w-full py-1.5 text-xs';
+      const shelfSel = document.createElement('select');
+      shelfSel.dataset.fmPalaceShelf = '1';
+      shelfSel.setAttribute('aria-label', 'Memory Palace Shelf');
+      shelfSel.className = 'field-control w-full py-1.5 text-xs';
+
+      const curRoomVal = getFmScalar(fmEl?.value || '', 'room');
+      const curShelfVal = getFmScalar(fmEl?.value || '', 'shelf');
+
+      const fillRooms = (selectedRoom: string) => {
+        roomSel.innerHTML = '<option value="">Room: Auto-classify</option>' +
+          palaceRoomsCatalog.map((r: any) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.icon || '🏛')} ${escapeHtml(r.title || r.id)}</option>`).join('');
+        roomSel.value = selectedRoom;
+      };
+      const fillShelves = (roomId: string, selectedShelf: string) => {
+        const rm = palaceRoomsCatalog.find((r: any) => r.id === roomId);
+        const shelves = Array.isArray(rm?.shelves) ? rm.shelves : [];
+        if (!roomId || !shelves.length) {
+          shelfSel.innerHTML = '<option value="">Shelf: Auto-classify</option>';
+          shelfSel.value = '';
+          shelfSel.disabled = !roomId;
+          return;
+        }
+        shelfSel.disabled = false;
+        shelfSel.innerHTML = '<option value="">Shelf: Auto-classify</option>' +
+          shelves.map((s: any) => `<option value="${escapeHtml(s.id)}">📚 ${escapeHtml(s.title || s.id)}</option>`).join('');
+        shelfSel.value = shelves.some((s: any) => s.id === selectedShelf) ? selectedShelf : '';
+      };
+
+      fillRooms(curRoomVal);
+      fillShelves(curRoomVal, curShelfVal);
+
+      roomSel.addEventListener('change', () => {
+        const nextRoom = roomSel.value;
+        if (nextRoom) replaceYamlFieldLines('room', [`room: ${JSON.stringify(nextRoom)}`]);
+        else replaceYamlFieldLines('room', []);
+        replaceYamlFieldLines('shelf', []);
+        fillShelves(nextRoom, '');
+      });
+      shelfSel.addEventListener('change', () => {
+        const nextShelf = shelfSel.value;
+        if (nextShelf) replaceYamlFieldLines('shelf', [`shelf: ${JSON.stringify(nextShelf)}`]);
+        else replaceYamlFieldLines('shelf', []);
+      });
+
+      grid.append(roomSel, shelfSel);
+      pRow.append(grid);
+      fmFormFieldsEl.append(pRow);
+    }
 
     // Quick-add chips for common optional fields not yet present in this entry's YAML
     if (fmQuickAddEl) {
@@ -8708,6 +8286,7 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
   function renderPalaceOverview(data: any) {
     const stats = data?.stats || {};
     const rooms = Array.isArray(data?.rooms) ? data.rooms : [];
+    if (rooms.length) palaceRoomsCatalog = rooms;
     const proposals = Array.isArray(data?.proposals) ? data.proposals : [];
     updatePalaceBadges(stats);
 
@@ -8721,7 +8300,12 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     }
 
     if (palaceRoomsGridEl) {
-      palaceRoomsGridEl.innerHTML = rooms.map((r: any) => `
+      palaceRoomsGridEl.innerHTML = rooms.map((r: any) => {
+        const shArr = Array.isArray(r.shelves) ? r.shelves : [];
+        const shChips = shArr.length
+          ? `<div class="flex flex-wrap gap-1 pt-0.5">${shArr.map((s: any) => `<span class="rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-[9.5px] font-mono text-[var(--muted)]">📚 ${escapeHtml(s.title || s.id)}</span>`).join('')}</div>`
+          : '';
+        return `
         <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/65 p-3 flex flex-col gap-1.5">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex items-center gap-2">
@@ -8734,12 +8318,39 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
             <span class="shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-mono uppercase tracking-wider border ${r.wing === 'private' ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300' : 'border-[var(--line)] bg-[var(--card)] text-[var(--muted)]'}">${escapeHtml(r.wing || 'public')}</span>
           </div>
           <p class="text-[11px] text-[var(--muted)] leading-snug line-clamp-2">${escapeHtml(r.summary || '')}</p>
+          ${shChips}
           <div class="mt-auto pt-1 flex items-center justify-between gap-2 text-[10px] font-mono text-[var(--muted)]">
-            <span>${Number(r.semanticCount || 0)} sem · ${Number(r.episodicCount || 0)} epi</span>
-            <a href="/graph/?palace=1&room=${encodeURIComponent(r.id || '')}" class="text-[var(--accent)] hover:underline">Open ↗</a>
+            <span>${Number(r.semanticCount || 0)} sem · ${Number(r.episodicCount || 0)} epi · ${shArr.length} sh</span>
+            <div class="flex items-center gap-2">
+              <button type="button" data-room-edit="${escapeHtml(r.id || '')}" class="text-[var(--ink)] hover:text-[var(--accent)] cursor-pointer">✎ Edit</button>
+              <a href="/graph/?palace=1&room=${encodeURIComponent(r.id || '')}" class="text-[var(--accent)] hover:underline">Open ↗</a>
+            </div>
           </div>
-        </div>
-      `).join('') || '<p class="text-[var(--muted)]">No rooms configured.</p>';
+        </div>`;
+      }).join('') || '<p class="text-[var(--muted)]">No rooms configured.</p>';
+
+      palaceRoomsGridEl.querySelectorAll<HTMLButtonElement>('[data-room-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rm = rooms.find((x: any) => x.id === btn.dataset.roomEdit);
+          if (!rm) return;
+          const det = document.getElementById('palace-add-room-det') as HTMLDetailsElement | null;
+          if (det) det.open = true;
+          (document.getElementById('palace-room-id') as HTMLInputElement | null)!.value = rm.id || '';
+          (document.getElementById('palace-room-title') as HTMLInputElement | null)!.value = rm.title || '';
+          (document.getElementById('palace-room-icon') as HTMLInputElement | null)!.value = rm.icon || '🏛';
+          (document.getElementById('palace-room-color') as HTMLInputElement | null)!.value = rm.color || '#14b8a6';
+          (document.getElementById('palace-room-wing') as HTMLSelectElement | null)!.value = rm.wing || 'public';
+          (document.getElementById('palace-room-keywords') as HTMLInputElement | null)!.value = (rm.keywords || []).join(', ');
+          (document.getElementById('palace-room-summary') as HTMLInputElement | null)!.value = rm.summary || '';
+          const shTa = document.getElementById('palace-room-shelves') as HTMLTextAreaElement | null;
+          if (shTa) {
+            shTa.value = (Array.isArray(rm.shelves) ? rm.shelves : [])
+              .map((s: any) => `${s.id || ''} | ${s.title || ''} | ${(s.keywords || []).join(', ')}`)
+              .join('\n');
+          }
+          det?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
     }
 
     if (palaceWhisperEl) {
@@ -8874,6 +8485,12 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
   document.getElementById('memory-close-btn')?.addEventListener('click', closeMemoryModal);
   memoryModal?.addEventListener('click', (e) => { if (e.target === memoryModal) closeMemoryModal(); });
 
+  document.getElementById('palace-room-reset-btn')?.addEventListener('click', () => {
+    palaceRoomForm?.reset();
+    const shTa = document.getElementById('palace-room-shelves') as HTMLTextAreaElement | null;
+    if (shTa) shTa.value = '';
+  });
+
   palaceRoomForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = (document.getElementById('palace-room-id') as HTMLInputElement | null)?.value.trim() || '';
@@ -8883,16 +8500,35 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     const wing = (document.getElementById('palace-room-wing') as HTMLSelectElement | null)?.value || 'public';
     const kwRaw = (document.getElementById('palace-room-keywords') as HTMLInputElement | null)?.value || '';
     const summary = (document.getElementById('palace-room-summary') as HTMLInputElement | null)?.value.trim() || '';
+    const shRaw = (document.getElementById('palace-room-shelves') as HTMLTextAreaElement | null)?.value || '';
     const keywords = kwRaw.split(',').map((s) => s.trim()).filter(Boolean);
+    const payload: Record<string, any> = { id, title, icon, color, wing, summary, keywords };
+    if (shRaw.trim()) {
+      payload.shelves = shRaw
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [sId = '', sTitle = '', sKw = ''] = line.split('|').map((p) => p.trim());
+          return {
+            id: sId.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, ''),
+            title: sTitle || sId,
+            keywords: sKw.split(',').map((k) => k.trim()).filter(Boolean),
+          };
+        })
+        .filter((s) => s.id && s.title);
+    }
     const r = await fetch('/api/edit/palace/rooms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, title, icon, color, wing, summary, keywords }),
+      body: JSON.stringify(payload),
     });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) {
       renderPalaceOverview(d);
       palaceRoomForm.reset();
+      const shTa = document.getElementById('palace-room-shelves') as HTMLTextAreaElement | null;
+      if (shTa) shTa.value = '';
       showStudioToast?.(`Saved room "${title}"`);
     } else {
       showStudioToast?.(d.error || 'Could not save room.', 'error');
@@ -11283,6 +10919,26 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     if (llmRerankKeyBadge) llmRerankKeyBadge.textContent = s.hasRerankKey ? `(saved: ${s.rerankKeyPreview || '••••'})` : '(none)';
     if (llmRerankTopN) llmRerankTopN.value = String(s.rerankTopN ?? 6);
     if (llmRerankTimeout) llmRerankTimeout.value = String(s.rerankTimeoutSec ?? 15);
+    const embEn = document.getElementById('llm-emb-enabled') as HTMLInputElement | null;
+    if (embEn) embEn.checked = Boolean(s.embeddingsEnabled);
+    const embLbl = document.getElementById('llm-emb-toggle-label');
+    if (embLbl) embLbl.textContent = s.embeddingsEnabled ? 'ON' : 'OFF';
+    const embUrl = document.getElementById('llm-emb-url') as HTMLInputElement | null;
+    if (embUrl) embUrl.value = s.embeddingsBaseUrl || '';
+    const embMod = document.getElementById('llm-emb-model') as HTMLInputElement | null;
+    if (embMod) embMod.value = s.embeddingsModel || '';
+    const embKeyBadge = document.getElementById('llm-emb-key-badge');
+    if (embKeyBadge) embKeyBadge.textContent = s.hasEmbeddingsKey ? `(saved: ${s.embeddingsKeyPreview || '••••'})` : '(no key saved)';
+    const rtEn = document.getElementById('llm-route-enabled') as HTMLInputElement | null;
+    if (rtEn) rtEn.checked = Boolean(s.routingEnabled);
+    const rtSh = document.getElementById('llm-route-shadow') as HTMLInputElement | null;
+    if (rtSh) rtSh.checked = s.routingShadowMode !== false;
+    const rtFu = document.getElementById('llm-route-fast-url') as HTMLInputElement | null;
+    if (rtFu) rtFu.value = s.routingFastBaseUrl || '';
+    const rtFm = document.getElementById('llm-route-fast-model') as HTMLInputElement | null;
+    if (rtFm) rtFm.value = s.routingFastModel || '';
+    const rtAp = document.getElementById('llm-route-allow-priv') as HTMLInputElement | null;
+    if (rtAp) rtAp.checked = Boolean(s.routingAllowPrivateFast);
     if (llmMemEnabled) llmMemEnabled.checked = s.memoryEnabled !== false;
     if (llmMemMaxItems) llmMemMaxItems.value = String(s.memoryMaxItems ?? 20);
     if (llmWsEnabled) llmWsEnabled.checked = Boolean(s.webSearchEnabled);
@@ -11892,6 +11548,15 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
           clearRerankApiKey: llmClearRerankKeyFlag,
           rerankTopN: Number(llmRerankTopN?.value || 6),
           rerankTimeoutSec: Number(llmRerankTimeout?.value || 15),
+          embeddingsEnabled: Boolean((document.getElementById('llm-emb-enabled') as HTMLInputElement | null)?.checked),
+          embeddingsBaseUrl: ((document.getElementById('llm-emb-url') as HTMLInputElement | null)?.value || '').trim(),
+          embeddingsModel: ((document.getElementById('llm-emb-model') as HTMLInputElement | null)?.value || 'auto').trim(),
+          embeddingsApiKey: ((document.getElementById('llm-emb-key') as HTMLInputElement | null)?.value || '').trim(),
+          routingEnabled: Boolean((document.getElementById('llm-route-enabled') as HTMLInputElement | null)?.checked),
+          routingShadowMode: (document.getElementById('llm-route-shadow') as HTMLInputElement | null)?.checked !== false,
+          routingFastBaseUrl: ((document.getElementById('llm-route-fast-url') as HTMLInputElement | null)?.value || '').trim(),
+          routingFastModel: ((document.getElementById('llm-route-fast-model') as HTMLInputElement | null)?.value || 'auto').trim(),
+          routingAllowPrivateFast: Boolean((document.getElementById('llm-route-allow-priv') as HTMLInputElement | null)?.checked),
           memoryEnabled: llmMemEnabled ? Boolean(llmMemEnabled.checked) : true,
           memoryMaxItems: Number(llmMemMaxItems?.value || 20),
           webSearchEnabled: Boolean(llmWsEnabled?.checked),
@@ -12314,6 +11979,15 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
           rerankApiKey: (llmRerankKey?.value || '').trim(),
           rerankTopN: Number(llmRerankTopN?.value || 6),
           rerankTimeoutSec: Number(llmRerankTimeout?.value || 15),
+          embeddingsEnabled: Boolean((document.getElementById('llm-emb-enabled') as HTMLInputElement | null)?.checked),
+          embeddingsBaseUrl: ((document.getElementById('llm-emb-url') as HTMLInputElement | null)?.value || '').trim(),
+          embeddingsModel: ((document.getElementById('llm-emb-model') as HTMLInputElement | null)?.value || 'auto').trim(),
+          embeddingsApiKey: ((document.getElementById('llm-emb-key') as HTMLInputElement | null)?.value || '').trim(),
+          routingEnabled: Boolean((document.getElementById('llm-route-enabled') as HTMLInputElement | null)?.checked),
+          routingShadowMode: (document.getElementById('llm-route-shadow') as HTMLInputElement | null)?.checked !== false,
+          routingFastBaseUrl: ((document.getElementById('llm-route-fast-url') as HTMLInputElement | null)?.value || '').trim(),
+          routingFastModel: ((document.getElementById('llm-route-fast-model') as HTMLInputElement | null)?.value || 'auto').trim(),
+          routingAllowPrivateFast: Boolean((document.getElementById('llm-route-allow-priv') as HTMLInputElement | null)?.checked),
         }),
       });
       const d = await r.json().catch(() => ({}));
@@ -13702,6 +13376,7 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     document.getElementById('studio-mobile-dock')?.classList.remove('hidden');
     refreshPendingQueueBadge();
     loadSparksResurface();
+    loadTodayReview();
     if (localStorage.getItem(STUDIO_GUIDE_KEY) !== '1') {
       studioGuideCard?.classList.remove('hidden');
     }
@@ -13726,6 +13401,7 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
     loginPw?.focus();
   });
   studioLogoutBtn?.addEventListener('click', async () => {
+    invalidateAuthStatus();
     window.dispatchEvent(new Event('studio:logout'));
     const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
@@ -13755,6 +13431,7 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
       return;
     }
     deviceTrusted = Boolean(data.device_trusted);
+    invalidateAuthStatus();
     updateAuthUI({ auth_method: 'totp' });
     showApp();
     await handleDeepLink();
@@ -14303,4 +13980,153 @@ Protoplanetary disk simulation for HD 163296 using RADMC-3D.</textarea>
       });
     }
   }
+
+  // Wave 2: Studio "Today's Review" ADHD Action Strip
+  document.getElementById('studio-review-dismiss')?.addEventListener('click', () => {
+    document.getElementById('studio-today-review')?.classList.add('hidden');
+    try { sessionStorage.setItem('studio_review_dismissed_v1', '1'); } catch {}
+  });
+
+  async function loadTodayReview() {
+    const strip = document.getElementById('studio-today-review');
+    const summaryEl = document.getElementById('studio-review-summary');
+    const itemsEl = document.getElementById('studio-review-items');
+    if (!strip || !itemsEl) return;
+    try { if (sessionStorage.getItem('studio_review_dismissed_v1') === '1') return; } catch {}
+    try {
+      const [resurf, palaceResp] = await Promise.all([
+        fetchResurface(),
+        fetch('/api/edit/palace').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      const actions: { label: string; cls: string; onClick: () => void }[] = [];
+      const pendingProps = Number(palaceResp?.stats?.pendingProposals || 0);
+      if (pendingProps > 0) {
+        actions.push({
+          label: `🌙 ${pendingProps} consolidation proposal${pendingProps > 1 ? 's' : ''}`,
+          cls: 'border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+          onClick: () => {
+            memoryModal?.classList.remove('hidden');
+            memoryModal?.classList.add('flex');
+            setPalaceTab('consolidate');
+            refreshPalaceOverview();
+          },
+        });
+      }
+      if (resurf.staleSparks.length > 0) {
+        actions.push({
+          label: `⚡ ${resurf.staleSparks.length} stale spark${resurf.staleSparks.length > 1 ? 's' : ''}`,
+          cls: 'border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--accent)]',
+          onClick: () => {
+            document.querySelector<HTMLButtonElement>('[data-nav="sparks"]')?.click();
+          },
+        });
+      }
+      if (resurf.staleMemories.length > 0) {
+        actions.push({
+          label: `🎯 ${resurf.staleMemories.length} goal${resurf.staleMemories.length > 1 ? 's' : ''} due for review`,
+          cls: 'border-indigo-500/35 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+          onClick: () => {
+            memoryModal?.classList.remove('hidden');
+            memoryModal?.classList.add('flex');
+            setPalaceTab('memories');
+            renderMemoryList();
+          },
+        });
+      }
+      const ml = resurf.memoryLane?.[0];
+      if (ml) {
+        actions.push({
+          label: `🕰 Reflect: ${ml.title}`,
+          cls: 'border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)]',
+          onClick: () => openQuickCapture('voice', `Reflecting on [[${ml.slug}]] (${ml.title}):\n`),
+        });
+      }
+      if (!actions.length) {
+        strip.classList.add('hidden');
+        return;
+      }
+      if (summaryEl) summaryEl.textContent = `${actions.length} quick item${actions.length > 1 ? 's' : ''}`;
+      itemsEl.replaceChildren();
+      actions.forEach((a) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer hover:opacity-85 transition-opacity ${a.cls}`;
+        b.textContent = a.label;
+        b.addEventListener('click', a.onClick);
+        itemsEl.append(b);
+      });
+      strip.classList.remove('hidden');
+    } catch {}
+  }
+
+  // Wave 2/3: Modular Bookmarks Queue + Quick Capture Save-to-Bookmarks
+  initStudioBookmarks({
+    modal: document.getElementById('studio-bookmarks-modal'),
+    listEl: document.getElementById('bm-modal-list'),
+    openBtn: document.getElementById('studio-bookmarks-btn'),
+    closeBtn: document.getElementById('bm-modal-close'),
+    quickUrlInput: qcUrlInput,
+    quickTitleEl: qcUrlPreviewTitle,
+    quickNoteEl: qcUrlComment,
+    quickDraftEl: qcUrlDraft,
+    quickStatusEl: qcUrlStatus,
+    quickSaveBtn: document.getElementById('qc-url-bookmark-btn'),
+    escapeHtml,
+    onBeforeOpen: () => { if (studioAddMenu) studioAddMenu.open = false; },
+    onToast: (m) => showStudioToast?.(m),
+  });
+
+  // Wave 3: Dense Embeddings & Rule-Based Routing live tester controls
+  document.getElementById('llm-emb-enabled')?.addEventListener('change', (e) => {
+    const lbl = document.getElementById('llm-emb-toggle-label');
+    if (lbl) lbl.textContent = (e.target as HTMLInputElement).checked ? 'ON' : 'OFF';
+  });
+  document.getElementById('emb-test-btn')?.addEventListener('click', async () => {
+    const out = document.getElementById('emb-test-output');
+    if (!out) return;
+    out.classList.remove('hidden');
+    out.textContent = 'Testing /v1/embeddings…';
+    const r = await fetch('/api/edit/embeddings-test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: 'How does Purrfolio isolate private drafts?',
+        documents: ['SQLite WHERE visibility = public', 'Classical guitar arpeggio notes'],
+        embeddingsBaseUrl: (document.getElementById('llm-emb-url') as HTMLInputElement | null)?.value || '',
+        embeddingsModel: (document.getElementById('llm-emb-model') as HTMLInputElement | null)?.value || '',
+        embeddingsApiKey: (document.getElementById('llm-emb-key') as HTMLInputElement | null)?.value || '',
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    out.textContent = JSON.stringify(d, null, 2);
+  });
+  document.getElementById('emb-sync-btn')?.addEventListener('click', async () => {
+    const out = document.getElementById('emb-test-output');
+    if (!out) return;
+    out.classList.remove('hidden');
+    out.textContent = 'Syncing Palace embeddings into SQLite…';
+    const r = await fetch('/api/edit/palace/embed-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    out.textContent = JSON.stringify(d, null, 2);
+  });
+  document.getElementById('route-test-btn')?.addEventListener('click', async () => {
+    const out = document.getElementById('route-test-output');
+    if (!out) return;
+    out.classList.remove('hidden');
+    const r = await fetch('/api/edit/routing-test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: (document.getElementById('route-test-query') as HTMLInputElement | null)?.value || '',
+        audience: 'public',
+        routingEnabled: (document.getElementById('llm-route-enabled') as HTMLInputElement | null)?.checked,
+        routingShadowMode: (document.getElementById('llm-route-shadow') as HTMLInputElement | null)?.checked,
+        routingFastBaseUrl: (document.getElementById('llm-route-fast-url') as HTMLInputElement | null)?.value || '',
+        routingFastModel: (document.getElementById('llm-route-fast-model') as HTMLInputElement | null)?.value || '',
+        routingAllowPrivateFast: (document.getElementById('llm-route-allow-priv') as HTMLInputElement | null)?.checked,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    out.textContent = JSON.stringify(d, null, 2);
+  });
 </script>

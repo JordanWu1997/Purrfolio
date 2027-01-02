@@ -1,0 +1,393 @@
+[
+  {
+    "id": "ai-llm",
+    "title": "Applied AI & Local LLMs",
+    "icon": "🤖",
+    "color": "#14b8a6",
+    "wing": "public",
+    "summary": "Local inference, multi-agent pipelines, RAG, and vision bridges",
+    "keywords": [
+      "llm",
+      "agent",
+      "rag",
+      "vlm",
+      "mcp",
+      "llama",
+      "ai",
+      "noir",
+      "prompt",
+      "memory",
+      "palace",
+      "inference",
+      "embedding",
+      "whisper",
+      "模型",
+      "代理",
+      "語言模型",
+      "記憶",
+      "推論"
+    ],
+    "shelves": [
+      {
+        "id": "rag-agents",
+        "title": "RAG, Agents & Memory",
+        "keywords": [
+          "rag",
+          "agent",
+          "memory",
+          "palace",
+          "mcp",
+          "noir",
+          "prompt",
+          "cowork",
+          "代理",
+          "記憶"
+        ]
+      },
+      {
+        "id": "local-inference",
+        "title": "Local LLMs & Tools",
+        "keywords": [
+          "ollama",
+          "llama",
+          "llm",
+          "vlm",
+          "inference",
+          "whisper",
+          "tts",
+          "cli",
+          "模型",
+          "推論"
+        ]
+      }
+    ],
+    "anchorX": 0.24,
+    "anchorY": 0.28
+  },
+  {
+    "id": "cv-edge",
+    "title": "Computer Vision & Edge AI",
+    "icon": "📷",
+    "color": "#3b82f6",
+    "wing": "public",
+    "summary": "Real-time perception, TensorRT, Jetson, and multimodal sensors",
+    "keywords": [
+      "vision",
+      "yolo",
+      "tensorrt",
+      "jetson",
+      "cv",
+      "opencv",
+      "camera",
+      "detection",
+      "aheadway",
+      "depth",
+      "perception",
+      "edge",
+      "視覺",
+      "影像",
+      "辨識",
+      "相機"
+    ],
+    "shelves": [
+      {
+        "id": "edge-detection",
+        "title": "Edge Detection & OCR",
+        "keywords": [
+          "yolo",
+          "ocr",
+          "lpr",
+          "tensorrt",
+          "jetson",
+          "owl-vit",
+          "detection",
+          "edge"
+        ]
+      },
+      {
+        "id": "video-perception",
+        "title": "Video, VLMs & Apps",
+        "keywords": [
+          "video",
+          "vlm",
+          "pose",
+          "aheadway",
+          "camera",
+          "image",
+          "vision",
+          "視覺"
+        ]
+      }
+    ],
+    "anchorX": 0.74,
+    "anchorY": 0.26
+  },
+  {
+    "id": "physics-research",
+    "title": "Physics & Computational Science",
+    "icon": "🌌",
+    "color": "#8b5cf6",
+    "wing": "public",
+    "summary": "Astrophysics, protoplanetary disks, numerical analysis, and photonics",
+    "keywords": [
+      "physics",
+      "disk",
+      "astro",
+      "yso",
+      "hd163296",
+      "waveguide",
+      "numerical",
+      "simulation",
+      "optics",
+      "radiative",
+      "science",
+      "物理",
+      "天文",
+      "模擬",
+      "光學"
+    ],
+    "shelves": [
+      {
+        "id": "disks-alma",
+        "title": "Protoplanetary Disks & ALMA",
+        "keywords": [
+          "disk",
+          "disc",
+          "alma",
+          "dsharp",
+          "hd163296",
+          "radmc",
+          "interferometry",
+          "substructure"
+        ]
+      },
+      {
+        "id": "yso-stars",
+        "title": "YSO & Star Formation",
+        "keywords": [
+          "yso",
+          "bistro",
+          "2mass",
+          "ukidss",
+          "hsieh",
+          "star-formation",
+          "photometry",
+          "magnetic",
+          "young stellar"
+        ]
+      },
+      {
+        "id": "seminars-methods",
+        "title": "Colloquia, Courses & Numerical",
+        "keywords": [
+          "colloquium",
+          "seminar",
+          "course",
+          "workshop",
+          "asroc",
+          "numerical",
+          "waveguide",
+          "paper-report",
+          "interstellar",
+          "optics"
+        ]
+      }
+    ],
+    "anchorX": 0.78,
+    "anchorY": 0.68
+  },
+  {
+    "id": "platform-eng",
+    "title": "Platform, Studio & Engineering",
+    "icon": "⚙️",
+    "color": "#f59e0b",
+    "wing": "public",
+    "summary": "Astro, Studio CMS, Linux workflow, verification pipelines, and build logs",
+    "keywords": [
+      "studio",
+      "astro",
+      "server",
+      "build-log",
+      "adr",
+      "linux",
+      "vim",
+      "tmux",
+      "sway",
+      "i3",
+      "pipeline",
+      "deploy",
+      "architecture",
+      "cms",
+      "cloudflare",
+      "git",
+      "verification",
+      "架構",
+      "系統",
+      "工程",
+      "部署"
+    ],
+    "shelves": [
+      {
+        "id": "build-logs",
+        "title": "Platform Build Logs",
+        "keywords": [
+          "build-log",
+          "build log",
+          "track",
+          "v4",
+          "v5",
+          "v6"
+        ]
+      },
+      {
+        "id": "linux-devtools",
+        "title": "Linux, Vim & Dev Env",
+        "keywords": [
+          "linux",
+          "vim",
+          "neovim",
+          "tmux",
+          "sway",
+          "i3",
+          "arch",
+          "fedora",
+          "gnome",
+          "vm",
+          "environment",
+          "zeus"
+        ]
+      },
+      {
+        "id": "architecture-ops",
+        "title": "Architecture, PKM & Ops",
+        "keywords": [
+          "architecture",
+          "sop",
+          "knowledge",
+          "pipeline",
+          "cloudflare",
+          "studio",
+          "data-intensive",
+          "trajectory",
+          "deploy",
+          "adr"
+        ]
+      }
+    ],
+    "anchorX": 0.48,
+    "anchorY": 0.48
+  },
+  {
+    "id": "culture-shelf",
+    "title": "Books, Films & Culture",
+    "icon": "🎬",
+    "color": "#ec4899",
+    "wing": "public",
+    "summary": "Films, books, exhibitions, and creative inspiration",
+    "keywords": [
+      "movie",
+      "film",
+      "book",
+      "sheet",
+      "culture",
+      "anime",
+      "review",
+      "reading",
+      "exhibition",
+      "music",
+      "cinema",
+      "電影",
+      "書",
+      "影評",
+      "閱讀",
+      "展覽",
+      "書單"
+    ],
+    "shelves": [
+      {
+        "id": "cinema-books",
+        "title": "Films, Books & Essays",
+        "keywords": [
+          "movie",
+          "film",
+          "dune",
+          "avengers",
+          "watchlist",
+          "cinema",
+          "book",
+          "reading",
+          "電影",
+          "書",
+          "隨筆"
+        ]
+      },
+      {
+        "id": "music-sheets",
+        "title": "Music, Opera & Guitar",
+        "keywords": [
+          "guitar",
+          "opera",
+          "bach",
+          "prelude",
+          "romance",
+          "sheet",
+          "music",
+          "classical",
+          "piano"
+        ]
+      }
+    ],
+    "anchorX": 0.24,
+    "anchorY": 0.74
+  },
+  {
+    "id": "cats-home",
+    "title": "Cats & Companions",
+    "icon": "🐾",
+    "color": "#f97316",
+    "wing": "public",
+    "summary": "Noir, cat companions, HTTYC 2.5D/3D avatar, and feline stories",
+    "keywords": [
+      "cat",
+      "kitty",
+      "noir",
+      "httyc",
+      "pet",
+      "meow",
+      "feline",
+      "calico",
+      "avatar",
+      "companion",
+      "貓",
+      "黑貓",
+      "貓咪"
+    ],
+    "shelves": [
+      {
+        "id": "albums",
+        "title": "Cat Photo Albums",
+        "keywords": [
+          "playtime",
+          "sleepy",
+          "everyday",
+          "album",
+          "photo"
+        ]
+      },
+      {
+        "id": "companion-tech",
+        "title": "Noir & HTTYC Companion",
+        "keywords": [
+          "httyc",
+          "noir",
+          "avatar",
+          "kitty",
+          "companion",
+          "meow"
+        ]
+      }
+    ],
+    "anchorX": 0.54,
+    "anchorY": 0.8
+  }
+]

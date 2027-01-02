@@ -1,0 +1,100 @@
+<!-- Track E2 + ADR-009: Noir Memory Palace Modal (Rooms & Loci · Sleep Consolidation · Typed Memories) -->
+<div
+  id="studio-memory-modal"
+  class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Noir Memory Palace"
+>
+  <div
+    class="w-full sm:max-w-2xl max-h-[88vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
+    style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
+  >
+    <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <p class="eyebrow">ADR-009 · Spatial SQLite RAG</p>
+        <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🏛 Noir Memory Palace</h3>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <a href="/graph/?palace=1" class="btn btn-secondary min-h-[2rem] py-0.5 px-2.5 text-[11px] font-mono">Palace Map ↗</a>
+        <button type="button" id="memory-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Memory Palace">✕</button>
+      </div>
+    </div>
+
+    <!-- 3-Tab Switcher -->
+    <div class="px-4 pt-2.5 pb-2 border-b border-[var(--line)] bg-[var(--surface)]/40 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 shrink-0" role="tablist" aria-label="Memory Palace sections">
+      <button type="button" role="tab" data-palace-tab="rooms" aria-selected="true" class="btn btn-primary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🏛 Rooms</button>
+      <button type="button" role="tab" data-palace-tab="consolidate" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+        <span>🌙 Consolidate</span>
+        <span id="palace-pending-pill" class="hidden rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/35 px-1.5 text-[10px] font-mono font-bold">0</span>
+      </button>
+      <button type="button" role="tab" data-palace-tab="memories" aria-selected="false" class="btn btn-secondary min-h-[2.1rem] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs whitespace-nowrap shrink-0">🧠 Memories</button>
+    </div>
+
+    <div class="p-4 flex-1 min-h-0 overflow-y-auto text-xs space-y-3">
+      <!-- Tab 1: Rooms & Loci -->
+      <div id="palace-panel-rooms" class="space-y-3">
+        <div id="palace-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="palace-rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <details id="palace-add-room-det" class="rounded-xl border border-[var(--line)] bg-[var(--surface)]/60 p-3">
+          <summary class="cursor-pointer font-medium text-[var(--ink)] text-xs">+ Add or Edit Room</summary>
+          <form id="palace-room-form" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="palace-room-id" placeholder="room-id (e.g. audio-lab)" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+            <input type="text" id="palace-room-title" placeholder="Room title" required class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+            <div class="flex gap-2">
+              <input type="text" id="palace-room-icon" placeholder="Icon" value="🏛" class="w-16 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-center text-[var(--ink)]" />
+              <input type="color" id="palace-room-color" value="#14b8a6" aria-label="Room color" class="h-[2.3rem] w-14 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] p-0.5 cursor-pointer" />
+              <select id="palace-room-wing" aria-label="Room visibility wing" class="flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2 py-2 text-base sm:text-xs text-[var(--ink)]">
+                <option value="public">Public Wing</option>
+                <option value="private">Private Wing</option>
+              </select>
+            </div>
+            <input type="text" id="palace-room-keywords" placeholder="keywords (comma-separated, EN/中文)" class="rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+            <input type="text" id="palace-room-summary" placeholder="Short room summary" class="sm:col-span-2 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]" />
+            <textarea id="palace-room-shelves" rows="3" placeholder="Shelves (one per line: shelf-id | Shelf Title | kw1, kw2)" class="sm:col-span-2 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-2.5 py-2 text-base sm:text-xs font-mono text-[var(--ink)] resize-y"></textarea>
+            <div class="sm:col-span-2 flex items-center justify-between gap-2">
+              <button type="button" id="palace-room-reset-btn" class="btn btn-ghost min-h-[2.2rem] px-2.5 text-xs text-[var(--muted)]">Clear</button>
+              <button type="submit" class="btn btn-primary min-h-[2.2rem] px-3.5 text-xs">Save Room</button>
+            </div>
+          </form>
+        </details>
+      </div>
+
+      <!-- Tab 2: Sleep Consolidation Queue -->
+      <div id="palace-panel-consolidate" class="hidden space-y-3">
+        <div id="palace-spark-whisper" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-3">
+          <div class="min-w-0">
+            <p class="font-medium text-[var(--ink)]">Manual Sleep Consolidation</p>
+            <p class="text-[11px] text-[var(--muted)] mt-0.5">Clusters ungrouped sparks, flags expired goals (&gt;30d), and suggests missing wikilinks. Proposals never edit files without your 1-tap approval.</p>
+          </div>
+          <button type="button" id="palace-run-consolidate-btn" class="btn btn-primary min-h-[2.3rem] px-3.5 text-xs shrink-0">🌙 Run Sleep Consolidation</button>
+        </div>
+        <div id="palace-proposals-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Tab 3: Typed Memories (noir-memory.json) -->
+      <div id="palace-panel-memories" class="hidden space-y-3">
+        <p class="text-[var(--muted)] leading-relaxed">
+          Noir injects these preferences into every Co-Work, AI Assist, and Crystallizer session. Add your writing tone, bilingual rules, or active goals — delete any item anytime.
+        </p>
+        <form id="memory-add-form" class="flex flex-col sm:flex-row gap-2">
+          <select id="memory-cat-sel" aria-label="Memory category" class="rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-2.5 py-2 text-base sm:text-xs text-[var(--ink)]">
+            <option value="style">Style</option>
+            <option value="goal">Goal</option>
+            <option value="workflow">Workflow</option>
+            <option value="personal">Personal</option>
+          </select>
+          <input
+            type="text"
+            id="memory-text-input"
+            placeholder="e.g. Always keep diaries warm & bilingual (EN + 繁體中文)…"
+            class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+          <button type="submit" class="btn btn-primary min-h-[2.6rem] sm:min-h-[2.1rem] px-3.5 text-xs shrink-0">+ Save</button>
+        </form>
+        <div id="memory-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>

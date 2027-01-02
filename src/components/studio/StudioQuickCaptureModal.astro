@@ -1,0 +1,93 @@
+<!-- Quick Capture Modal / Mobile Bottom Sheet (Voice Dump · URL Clipper · Photo) -->
+<div id="studio-quick-capture-modal" class="kb-sheet-overlay hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-0 sm:p-4 items-end sm:items-center justify-center" style="bottom: var(--kb-offset, 0px);" role="dialog" aria-modal="true" aria-label="Quick Capture">
+  <div class="kb-sheet-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] space-y-3.5 max-h-[88dvh] overflow-y-auto">
+    <div class="mx-auto sm:hidden h-1 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden="true"></div>
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <p class="eyebrow">Lazy Capture · Private by default</p>
+        <h2 class="text-lg font-semibold text-[var(--ink)]">Quick Capture</h2>
+      </div>
+      <button type="button" id="qc-close-btn" class="icon-btn-sm bg-[var(--surface)] text-[var(--muted)]" aria-label="Close Quick Capture">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-1.5 text-xs" role="tablist">
+      <button type="button" data-qc-tab="voice" class="qc-tab pill-filter is-active min-h-[2.5rem] justify-center font-semibold">🎙 Thought</button>
+      <button type="button" data-qc-tab="url" class="qc-tab pill-filter min-h-[2.5rem] justify-center font-semibold">🔗 Clip URL</button>
+      <button type="button" data-qc-tab="photo" class="qc-tab pill-filter min-h-[2.5rem] justify-center font-semibold">📷 Photo</button>
+    </div>
+
+    <!-- Tab 1: Voice / Thought Dump -->
+    <div id="qc-panel-voice" class="space-y-3">
+      <textarea id="qc-voice-text" rows="4" class="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] p-3 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" placeholder="Speak or type messy thoughts — Noir will organize &amp; draft a note…"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
+          <input type="checkbox" id="qc-voice-draft" checked class="h-4 w-4 accent-[var(--accent)]" />
+          <span>🔒 Private Draft</span>
+        </label>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="qc-voice-mic" class="tool-btn h-10 px-3 text-xs" aria-label="Dictate thought (tap quick, hold for long recording)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span>Dictate</span>
+          </button>
+          <button type="button" id="qc-voice-ai" data-llm-only class="tool-btn h-10 px-3 text-xs text-[var(--accent)]" title="AI Generate / Refine Thought (or write from image)" aria-label="AI generate thought">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
+            <span>AI</span>
+          </button>
+        </div>
+      </div>
+      <div id="qc-voice-ai-host"></div>
+      <p id="qc-voice-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="qc-save-spark-btn" class="btn btn-secondary min-h-[2.75rem] text-xs">⚡ Save as Spark</button>
+        <button type="button" id="qc-crystallize-btn" class="btn btn-primary min-h-[2.75rem] text-xs">✨ Draft Private Note</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Clip URL -> Reading Note -->
+    <div id="qc-panel-url" class="hidden space-y-3">
+      <input type="url" id="qc-url-input" enterkeyhint="go" placeholder="https://example.com/article" class="w-full min-h-[2.75rem] rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" />
+      <textarea id="qc-url-comment" rows="2" class="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-base sm:text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none" placeholder="Optional quick thought or why you saved this…"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 text-xs text-[var(--text)] cursor-pointer">
+          <input type="checkbox" id="qc-url-draft" checked class="h-4 w-4 accent-[var(--accent)]" />
+          <span>🔒 Private Draft</span>
+        </label>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="qc-url-bookmark-btn" class="btn btn-secondary min-h-[2.6rem] px-3 text-xs">🔖 Bookmark</button>
+          <button type="button" id="qc-clip-run-btn" class="btn btn-primary min-h-[2.6rem] px-4 text-xs">🔗 Scrape &amp; Draft</button>
+        </div>
+      </div>
+      <p id="qc-url-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
+      <div id="qc-url-preview-wrap" class="hidden space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+        <p id="qc-url-preview-title" class="font-semibold text-[var(--ink)]"></p>
+        <pre id="qc-url-preview-md" class="max-h-48 overflow-y-auto whitespace-pre-wrap font-mono text-[11px] text-[var(--text)]"></pre>
+        <button type="button" id="qc-url-save-btn" class="btn btn-primary w-full min-h-[2.6rem] text-xs">Save Clipped Note to Studio</button>
+      </div>
+    </div>
+
+    <!-- Tab 3: Quick Photo / Media Upload -->
+    <div id="qc-panel-photo" class="hidden space-y-3">
+      <select id="qc-photo-folder" class="w-full min-h-[2.6rem] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]">
+        <option value="uploads">Folder: uploads/</option>
+        <option value="cats">Folder: cats/</option>
+        <option value="sheets">Folder: sheets/</option>
+      </select>
+      <label class="btn btn-primary w-full min-h-[3.2rem] text-sm cursor-pointer inline-flex items-center justify-center gap-2">
+        <span>📷 Snap / Choose Photo</span>
+        <input type="file" id="qc-photo-input" accept="image/*" multiple class="hidden" />
+      </label>
+      <p id="qc-photo-status" class="hidden text-xs text-[var(--muted)]" role="status"></p>
+      <div id="qc-photo-result" class="hidden space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)]/55 p-3 text-xs">
+        <img id="qc-photo-preview" alt="Uploaded preview" class="w-full max-h-48 object-contain rounded-lg bg-[var(--card)] border border-[var(--line)]" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="qc-photo-insert-note" class="hidden tool-btn tool-btn-primary w-full h-10 text-xs justify-center">+ Insert in Active Note</button>
+          <button type="button" id="qc-photo-copy-md" class="tool-btn flex-1 h-10 text-xs">Copy Markdown</button>
+          <button type="button" id="qc-photo-open-media" class="tool-btn flex-1 h-10 text-xs">Open Media</button>
+          <button type="button" id="qc-photo-ai-write" data-llm-only class="tool-btn w-full h-10 text-xs text-[var(--accent)] border-[var(--accent-soft)]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/></svg>
+            <span>AI Write from Photo (Vision Pipeline)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

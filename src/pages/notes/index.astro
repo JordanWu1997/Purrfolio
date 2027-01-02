@@ -237,6 +237,8 @@ function fmtDate(d: Date) {
 </BaseLayout>
 
 <script>
+  import { getAuthStatus } from '../../lib/authStatus';
+
   const listEl = document.getElementById('notes-list');
   const btns = document.querySelectorAll<HTMLButtonElement>('[data-note-filter]');
   const items = Array.from(document.querySelectorAll<HTMLElement>('#notes-list [data-note-type]'));
@@ -331,10 +333,7 @@ function fmtDate(d: Date) {
   tagSel?.addEventListener('change', applyNotesFilterSort);
   sortSel?.addEventListener('change', applyNotesFilterSort);
 
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('notes-new-btn')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('notes-new-btn')?.classList.remove('hidden');
+  });
 </script>

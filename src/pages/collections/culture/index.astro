@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { publishedEntries } from '../../../lib/publication.js';
+
+const items = publishedEntries(await getCollection('notes'))
+  .filter((n) => n.data.type === 'movie' || n.data.type === 'book')
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const filmCount = items.filter((n) => n.data.type === 'movie').length;
+const bookCount = items.filter((n) => n.data.type === 'book').length;
+---
+
+<BaseLayout
+  title="Films & Books Shelf | Collections"
+  description="Curated shelf of watched films, book notes, ratings, and creative reflections."
+>
+  <section class="container-editorial page-hero">
+    <a href="/collections/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)] mb-4">
+      ← Back to Collections
+    </a>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Culture Shelf · {filmCount} {filmCount === 1 ? 'Film' : 'Films'} · {bookCount} {bookCount === 1 ? 'Book' : 'Books'}</p>
+        <h1 class="page-title">Films &amp; Books Shelf</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/graph/?palace=1&room=culture-shelf" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          🏛 Culture Room ↗
+        </a>
+        <a href="/studio/?action=new-note" id="culture-add-btn" class="hidden btn btn-primary text-xs min-h-[2.4rem]">
+          + Log Film / Book
+        </a>
+      </div>
+    </div>
+    <p class="page-lead">
+      A browsable shelf of films, books, and reading reflections synced directly from Notes. Click any card for full commentary and connected notes.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <div class="tab-strip" role="group" aria-label="Filter by media type">
+        <button type="button" class="pill-filter is-active" data-culture-type="all" aria-pressed="true">All ({items.length})</button>
+        <button type="button" class="pill-filter" data-culture-type="movie" aria-pressed="false">🎬 Films ({filmCount})</button>
+        <button type="button" class="pill-filter" data-culture-type="book" aria-pressed="false">📖 Books ({bookCount})</button>
+      </div>
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs w-full sm:w-auto sm:ml-auto">
+        <input
+          type="search"
+          id="culture-q"
+          enterkeyhint="search"
+          placeholder="Search title, creator, tag…"
+          class="field-control col-span-2 sm:min-w-[180px]"
+        />
+        <select id="culture-status" aria-label="Filter by status" class="field-control">
+          <option value="all">All Statuses</option>
+          <option value="finished">Finished</option>
+          <option value="reading">Reading</option>
+          <option value="watching">Watching</option>
+        </select>
+        <span id="culture-count" class="font-mono text-[11px] text-[var(--muted)] text-right">
+          {items.length} {items.length === 1 ? 'item' : 'items'}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-16">
+    <div id="culture-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => {
+        const isMovie = item.data.type === 'movie';
+        const rating = item.data.rating;
+        return (
+          <a
+            href={`/notes/${item.id}/`}
+            class="group card card-hover overflow-hidden flex flex-col"
+            data-type={item.data.type}
+            data-status={item.data.status || 'finished'}
+            data-search={`${item.data.title} ${item.data.creator || ''} ${item.data.summary} ${item.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <div
+              class:list={[
+                'px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2',
+                isMovie ? 'bg-pink-500/8' : 'bg-amber-500/10',
+              ]}
+            >
+              <span class="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--ink)] inline-flex items-center gap-1.5">
+                <span aria-hidden="true">{isMovie ? '🎬' : '📖'}</span>
+                <span>{isMovie ? 'Film' : 'Book'}</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                {rating ? (
+                  <span class="rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-mono font-semibold text-amber-700 dark:text-amber-300">
+                    {'★'.repeat(Math.round(rating))} {rating}/5
+                  </span>
+                ) : null}
+                {item.data.status ? (
+                  <span class="chip text-[10px] capitalize">{item.data.status}</span>
+                ) : null}
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h2 class="text-xl font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+                {item.data.title}
+              </h2>
+              {(item.data.creator || item.data.year) && (
+                <p class="text-xs text-[var(--muted)] mt-1">
+                  {item.data.creator || ''}{item.data.creator && item.data.year ? ' · ' : ''}{item.data.year || ''}
+                </p>
+              )}
+              <p class="mt-2.5 text-sm text-[var(--text)] leading-relaxed line-clamp-3">
+                {item.data.summary}
+              </p>
+              <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  {item.data.tags.slice(0, 3).map((t) => (
+                    <span class="chip text-[10px]">#{t}</span>
+                  ))}
+                </div>
+                <span class="text-[11px] font-mono text-[var(--muted)] shrink-0">
+                  {item.data.date.toISOString().slice(0, 10)}
+                </span>
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+    <p id="culture-empty" class="hidden card p-8 text-center text-sm text-[var(--muted)] mt-4">
+      No films or books match your filters.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getAuthStatus } from '../../../lib/authStatus';
+
+  const typeBtns = document.querySelectorAll<HTMLButtonElement>('[data-culture-type]');
+  const qEl = document.getElementById('culture-q') as HTMLInputElement | null;
+  const statusEl = document.getElementById('culture-status') as HTMLSelectElement | null;
+  const countEl = document.getElementById('culture-count');
+  const emptyEl = document.getElementById('culture-empty');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#culture-grid [data-type]'));
+  let activeType = 'all';
+
+  function applyFilter() {
+    const q = (qEl?.value || '').trim().toLowerCase();
+    const st = statusEl?.value || 'all';
+    let shown = 0;
+    cards.forEach((c) => {
+      const okType = activeType === 'all' || c.dataset.type === activeType;
+      const okSt = st === 'all' || c.dataset.status === st;
+      const okQ = !q || (c.dataset.search || '').includes(q);
+      const show = okType && okSt && okQ;
+      c.classList.toggle('hidden', !show);
+      if (show) shown++;
+    });
+    if (countEl) countEl.textContent = `${shown} ${shown === 1 ? 'item' : 'items'}`;
+    emptyEl?.classList.toggle('hidden', shown > 0);
+  }
+
+  typeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeType = btn.dataset.cultureType || 'all';
+      typeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyFilter();
+    });
+  });
+  qEl?.addEventListener('input', applyFilter);
+  statusEl?.addEventListener('change', applyFilter);
+
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('culture-add-btn')?.classList.remove('hidden');
+  });
+</script>

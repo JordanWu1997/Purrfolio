@@ -49,7 +49,14 @@ const sheetPath = `src/content/sheets/${sheet.id}.md`;
       </div>
     </header>
 
-    <SheetViewer title={sheet.data.title} pages={sheet.data.pages} />
+    <SheetViewer
+      title={sheet.data.title}
+      pages={sheet.data.pages}
+      targetBpm={sheet.data.targetBpm}
+      lastPracticed={sheet.data.lastPracticed}
+      referenceUrl={sheet.data.referenceUrl}
+      slug={sheet.id}
+    />
 
     <div class="mt-10 grid gap-6 md:grid-cols-2 max-w-4xl">
       {sheet.data.practiceNotes && (
@@ -66,10 +73,9 @@ const sheetPath = `src/content/sheets/${sheet.id}.md`;
 </BaseLayout>
 
 <script>
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('sheet-studio-link')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  import { getAuthStatus } from '../../../lib/authStatus';
+
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('sheet-studio-link')?.classList.remove('hidden');
+  });
 </script>

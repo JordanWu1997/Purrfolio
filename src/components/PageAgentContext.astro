@@ -115,6 +115,7 @@
 
 <script>
   import { toggleSpeakText } from '../lib/speechOut';
+  import { getAuthStatus } from '../lib/authStatus';
 
   interface PageContextPayload {
     kind: string;
@@ -583,14 +584,11 @@
   });
 
   // Reveal Owner-only pill actions when authenticated
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((s) => {
-      if (s?.authenticated) {
-        paAuthed = true;
-        ownerEditBtn?.classList.remove('hidden');
-        ownerSparkBtn?.classList.remove('hidden');
-      }
-    })
-    .catch(() => {});
+  getAuthStatus().then((s) => {
+    if (s?.authenticated) {
+      paAuthed = true;
+      ownerEditBtn?.classList.remove('hidden');
+      ownerSparkBtn?.classList.remove('hidden');
+    }
+  });
 </script>

@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import rawBookmarks from '../../../data/bookmarks.json';
+
+interface BookmarkItem {
+  id: string;
+  url: string;
+  title: string;
+  domain: string;
+  note?: string;
+  tags?: string[];
+  status?: 'unread' | 'read' | 'distilled';
+  visibility?: 'public' | 'private';
+  createdAt?: string;
+}
+
+// Strict build-time privacy guard: NEVER emit private bookmarks into dist/
+const bookmarks = (rawBookmarks as BookmarkItem[])
+  .filter((b) => b.visibility !== 'private')
+  .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+const unreadCount = bookmarks.filter((b) => b.status === 'unread').length;
+const readCount = bookmarks.filter((b) => b.status === 'read').length;
+const distilledCount = bookmarks.filter((b) => b.status === 'distilled').length;
+
+const statusLabel: Record<string, string> = {
+  unread: 'Unread',
+  read: 'Read',
+  distilled: 'Distilled',
+};
+
+const statusCls: Record<string, string> = {
+  unread: 'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  read: 'border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  distilled: 'border-[var(--ok)]/40 bg-[var(--ok-tint)] text-[var(--ok)]',
+};
+---
+
+<BaseLayout
+  title="Read-It-Later Bookmarks | Collections"
+  description="Curated engineering papers, documentation links, and reading queue distilled into notes."
+>
+  <section class="container-editorial page-hero">
+    <a href="/collections/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)] mb-4">
+      ← Back to Collections
+    </a>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Reading Queue · {bookmarks.length} Links</p>
+        <h1 class="page-title">Read-It-Later Bookmarks</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/graph/?palace=1" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          🏛 Memory Palace ↗
+        </a>
+        <a href="/studio/" id="bm-studio-btn" class="hidden btn btn-primary text-xs min-h-[2.4rem]">
+          + Clip URL in Studio
+        </a>
+      </div>
+    </div>
+    <p class="page-lead">
+      High-signal references saved via Studio's SSRF-safe URL Clipper and tracked from <strong>Unread</strong> through <strong>Read</strong> to <strong>Distilled</strong> into permanent notes.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <div class="tab-strip" role="group" aria-label="Filter bookmarks by status">
+        <button type="button" class="pill-filter is-active" data-bm-status="all" aria-pressed="true">All ({bookmarks.length})</button>
+        <button type="button" class="pill-filter" data-bm-status="unread" aria-pressed="false">Unread ({unreadCount})</button>
+        <button type="button" class="pill-filter" data-bm-status="read" aria-pressed="false">Read ({readCount})</button>
+        <button type="button" class="pill-filter" data-bm-status="distilled" aria-pressed="false">Distilled ({distilledCount})</button>
+      </div>
+      <div class="flex items-center gap-2 text-xs w-full sm:w-auto sm:ml-auto">
+        <input
+          type="search"
+          id="bm-q"
+          enterkeyhint="search"
+          placeholder="Search title, domain, tag…"
+          class="field-control flex-1 sm:min-w-[200px]"
+        />
+        <span id="bm-count" class="font-mono text-[11px] text-[var(--muted)] shrink-0">
+          {bookmarks.length} {bookmarks.length === 1 ? 'link' : 'links'}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-editorial pb-16">
+    <div id="bm-grid" class="grid gap-4 md:grid-cols-2">
+      {bookmarks.map((bm) => {
+        const st = bm.status || 'unread';
+        return (
+          <article
+            class="card card-hover p-5 flex flex-col gap-3"
+            data-status={st}
+            data-search={`${bm.title} ${bm.domain} ${bm.note || ''} ${(bm.tags || []).join(' ')}`.toLowerCase()}
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono text-[11px] rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-[var(--muted)]">
+                {bm.domain}
+              </span>
+              <span class:list={['rounded-full border px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider font-semibold', statusCls[st] || statusCls.unread]}>
+                {statusLabel[st] || st}
+              </span>
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-[var(--ink)] leading-snug">
+                <a href={bm.url} target="_blank" rel="noopener" class="hover:text-[var(--accent)] transition-colors">
+                  {bm.title} <span class="text-xs font-normal text-[var(--muted)]">↗</span>
+                </a>
+              </h2>
+              {bm.note && <p class="mt-1.5 text-sm text-[var(--text)] leading-relaxed">{bm.note}</p>}
+            </div>
+            <div class="mt-auto pt-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                {(bm.tags || []).slice(0, 4).map((t) => (
+                  <span class="chip text-[10px]">#{t}</span>
+                ))}
+              </div>
+              {bm.createdAt && (
+                <span class="text-[11px] font-mono text-[var(--muted)] shrink-0">
+                  {String(bm.createdAt).slice(0, 10)}
+                </span>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <p id="bm-empty" class="hidden card p-8 text-center text-sm text-[var(--muted)] mt-4">
+      No bookmarks match your filters.
+    </p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { getAuthStatus } from '../../../lib/authStatus';
+
+  const statusBtns = document.querySelectorAll<HTMLButtonElement>('[data-bm-status]');
+  const qEl = document.getElementById('bm-q') as HTMLInputElement | null;
+  const countEl = document.getElementById('bm-count');
+  const emptyEl = document.getElementById('bm-empty');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#bm-grid [data-status]'));
+  let activeStatus = 'all';
+
+  function applyBmFilter() {
+    const q = (qEl?.value || '').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const okSt = activeStatus === 'all' || c.dataset.status === activeStatus;
+      const okQ = !q || (c.dataset.search || '').includes(q);
+      const show = okSt && okQ;
+      c.classList.toggle('hidden', !show);
+      if (show) shown++;
+    });
+    if (countEl) countEl.textContent = `${shown} ${shown === 1 ? 'link' : 'links'}`;
+    emptyEl?.classList.toggle('hidden', shown > 0);
+  }
+
+  statusBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeStatus = btn.dataset.bmStatus || 'all';
+      statusBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyBmFilter();
+    });
+  });
+  qEl?.addEventListener('input', applyBmFilter);
+
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('bm-studio-btn')?.classList.remove('hidden');
+  });
+</script>

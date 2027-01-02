@@ -27,13 +27,18 @@ const instruments = [
         <p class="eyebrow">Repertoire &amp; Tabs</p>
         <h1 class="page-title">Music Sheets</h1>
       </div>
-      <a
-        href="/studio/?action=new-sheet"
-        id="sheets-upload-btn"
-        class="hidden btn btn-primary text-xs min-h-[2.4rem]"
-      >
-        + Upload Music Sheet
-      </a>
+      <div class="flex flex-wrap gap-2">
+        <a href="/graph/?palace=1&room=culture-shelf" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          🏛 Culture Room ↗
+        </a>
+        <a
+          href="/studio/?action=new-sheet"
+          id="sheets-upload-btn"
+          class="hidden btn btn-primary text-xs min-h-[2.4rem]"
+        >
+          + Upload Music Sheet
+        </a>
+      </div>
     </div>
     <p class="page-lead">
       Built specifically for scanned and photographed sheet music images. Open any piece for 1-page / 2-page spread mode, zoom controls, warm paper tint, and glare-free night invert.
@@ -116,6 +121,9 @@ const instruments = [
             <h2 class="mt-2 text-xl font-semibold text-[var(--ink)]">{sheet.data.title}</h2>
             <p class="text-sm text-[var(--muted)] mt-0.5">{sheet.data.composer}</p>
             {sheet.data.tuning && <p class="text-xs text-[var(--text)] mt-2">{sheet.data.tuning}</p>}
+            {sheet.data.targetBpm && (
+              <p class="mt-auto pt-3 text-[11px] font-mono text-[var(--accent)]">♩ Target {sheet.data.targetBpm} BPM</p>
+            )}
           </div>
         </a>
       ))}
@@ -124,6 +132,8 @@ const instruments = [
 </BaseLayout>
 
 <script>
+  import { getAuthStatus } from '../../../lib/authStatus';
+
   const gridEl = document.getElementById('sheets-grid');
   const btns = document.querySelectorAll<HTMLButtonElement>('[data-inst-filter]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('#sheets-grid [data-instrument]'));
@@ -178,10 +188,7 @@ const instruments = [
   diffSel?.addEventListener('change', applySheetsFilterSort);
   sortSel?.addEventListener('change', applySheetsFilterSort);
 
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('sheets-upload-btn')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('sheets-upload-btn')?.classList.remove('hidden');
+  });
 </script>

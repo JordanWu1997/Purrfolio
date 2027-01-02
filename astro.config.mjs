@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const siteUrl = process.env.SITE_URL || 'https://instance-20260808-0733.tail443eb6.ts.net';
+const siteUrl = process.env.SITE_URL || 'https://www.jordankhwu.dev';
 
 export default defineConfig({
   site: siteUrl,

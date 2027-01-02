@@ -2,12 +2,24 @@
 interface Props {
   title: string;
   pages: string[];
+  targetBpm?: number;
+  lastPracticed?: string;
+  referenceUrl?: string;
+  slug?: string;
 }
 
-const { title, pages } = Astro.props;
+const { title, pages, targetBpm, lastPracticed, referenceUrl, slug } = Astro.props;
+const defaultBpm = targetBpm ? Math.max(40, Math.min(208, Math.round(targetBpm))) : 92;
 ---
 
-<div id="sheet-viewer" data-pages={JSON.stringify(pages)} class="space-y-4">
+<div
+  id="sheet-viewer"
+  data-pages={JSON.stringify(pages)}
+  data-target-bpm={String(defaultBpm)}
+  data-last-practiced={lastPracticed || ''}
+  data-sheet-slug={slug || ''}
+  class="space-y-4"
+>
   <!-- Toolbar -->
   <div class="sticky top-16 z-20 rounded-xl border border-[var(--line)] bg-[var(--card)]/95 backdrop-blur-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-[var(--shadow-sm)]">
     <div class="flex items-center gap-1.5">
@@ -78,12 +90,37 @@ const { title, pages } = Astro.props;
           id="sv-metro-bpm"
           min="40"
           max="208"
-          value="92"
+          value={defaultBpm}
           aria-label="Metronome BPM"
           class="w-12 rounded border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 text-xs font-mono text-[var(--ink)] text-center"
         />
         <span class="text-[10px] font-mono text-[var(--muted)] pr-1">BPM</span>
       </div>
+
+      <div class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 px-1.5 py-0.5">
+        <button
+          type="button"
+          id="sv-log-practice"
+          class="min-h-[2.1rem] sm:min-h-[1.8rem] px-2 rounded-md text-xs font-medium text-[var(--ok)] hover:bg-[var(--card)] cursor-pointer transition-colors"
+          title="Log today's practice session locally"
+        >
+          ✓ Log Practice
+        </button>
+        <span id="sv-last-practiced" class="text-[10.5px] font-mono text-[var(--muted)] pr-1 hidden sm:inline">
+          {lastPracticed ? `Last: ${lastPracticed}` : ''}
+        </span>
+      </div>
+
+      {referenceUrl && (
+        <a
+          href={referenceUrl}
+          target="_blank"
+          rel="noopener"
+          class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2.1rem] py-1 px-2.5 text-xs"
+        >
+          🎧 Listen Ref ↗
+        </a>
+      )}
 
       <button type="button" id="sv-fullscreen" class="btn btn-secondary min-h-[2.35rem] sm:min-h-[2.1rem] py-1 px-3 text-xs">
         Fullscreen
@@ -162,21 +199,38 @@ const { title, pages } = Astro.props;
     let zoom = 100;
     const total = pageEls.length;
 
-    // Track F4: Persist per-song practice tempo (BPM), auto-scroll speed & color filter in localStorage!
+    // Track F4: Persist per-song practice tempo (BPM), auto-scroll speed, color filter & last practiced date!
     const prefKey = `sheet_prefs:${window.location.pathname}`;
+    const defaultBpm = Number(root.dataset.targetBpm || '92') || 92;
     const autoBtn = document.getElementById('sv-autoscroll-btn') as HTMLButtonElement | null;
     const speedInput = document.getElementById('sv-scroll-speed') as HTMLInputElement | null;
     const metroBtn = document.getElementById('sv-metro-btn') as HTMLButtonElement | null;
     const metroDot = document.getElementById('sv-metro-dot');
     const metroBpmInput = document.getElementById('sv-metro-bpm') as HTMLInputElement | null;
+    const logPracticeBtn = document.getElementById('sv-log-practice') as HTMLButtonElement | null;
+    const lastPracticedEl = document.getElementById('sv-last-practiced');
+
+    function renderLastPracticed(dateStr: string) {
+      if (!lastPracticedEl) return;
+      if (dateStr) {
+        lastPracticedEl.textContent = `Last: ${dateStr}`;
+        lastPracticedEl.classList.remove('hidden');
+      }
+    }
 
     function loadSheetPrefs() {
       try {
         const raw = localStorage.getItem(prefKey);
-        if (!raw) return false;
+        if (!raw) {
+          if (root?.dataset.lastPracticed) renderLastPracticed(root.dataset.lastPracticed);
+          return false;
+        }
         const p = JSON.parse(raw);
         if (metroBpmInput && p.bpm >= 40 && p.bpm <= 208) metroBpmInput.value = String(p.bpm);
         if (speedInput && p.speed >= 10 && p.speed <= 90) speedInput.value = String(p.speed);
+        if (p.lastPracticed || root?.dataset.lastPracticed) {
+          renderLastPracticed(String(p.lastPracticed || root?.dataset.lastPracticed || ''));
+        }
         if (filterSelect && ['none', 'warm', 'invert'].includes(p.filter)) {
           filterSelect.value = p.filter;
           pageEls.forEach((el) => {
@@ -193,18 +247,31 @@ const { title, pages } = Astro.props;
       }
     }
 
-    function saveSheetPrefs() {
+    function saveSheetPrefs(extra: Record<string, any> = {}) {
       try {
+        const prev = JSON.parse(localStorage.getItem(prefKey) || '{}');
         localStorage.setItem(
           prefKey,
           JSON.stringify({
-            bpm: Number(metroBpmInput?.value || '92'),
+            ...prev,
+            bpm: Number(metroBpmInput?.value || String(defaultBpm)),
             speed: Number(speedInput?.value || '30'),
             filter: filterSelect?.value || 'none',
+            ...extra,
           })
         );
       } catch {}
     }
+
+    logPracticeBtn?.addEventListener('click', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      saveSheetPrefs({ lastPracticed: today });
+      renderLastPracticed(today);
+      logPracticeBtn.textContent = '✓ Logged Today';
+      setTimeout(() => {
+        if (logPracticeBtn) logPracticeBtn.textContent = '✓ Log Practice';
+      }, 2200);
+    });
 
     // Default to Warm Paper in dark mode only if user has no saved per-song preference
     if (!loadSheetPrefs() && filterSelect && document.documentElement.classList.contains('dark')) {
@@ -315,7 +382,7 @@ const { title, pages } = Astro.props;
     let lastScrollTs = 0;
     let scrollCarry = 0;
 
-    speedInput?.addEventListener('change', saveSheetPrefs);
+    speedInput?.addEventListener('change', () => saveSheetPrefs());
 
     function stopAutoScroll() {
       autoScrolling = false;

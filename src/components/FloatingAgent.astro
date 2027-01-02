@@ -625,6 +625,8 @@ import { SITE } from '../data/site';
   import { ChangeHistory } from '../lib/changeTracker';
   import { mountCrystallizeCard } from '../lib/crystallizeCard';
   import { mountHttyc, type HttycHandle } from '../vendor/httyc/httyc.es.js';
+  import { escapeHtml, formatAssistantMarkdown, normalizeRoute, renderDiffHtml } from '../lib/agent/helpers';
+  import { getAuthStatus, invalidateAuthStatus } from '../lib/authStatus';
 
   let launcher: HTMLButtonElement | null = null;
   let emoteEl: HTMLElement | null = null;
@@ -2292,25 +2294,7 @@ import { SITE } from '../data/site';
   // -------------------------------------------------------------------------
   // Decluttered Chat Engine, Tool Cards, Deletion Approval & Narration
   // -------------------------------------------------------------------------
-  function escapeHtml(s: string) {
-    return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
-  }
-
-  function formatAssistantMarkdown(raw: string): string {
-    const cleaned = String(raw || '').replace(/\[\[NAVIGATE:[^\]]+\]\]/g, '').trim();
-    const safe = escapeHtml(cleaned);
-    return safe
-      .replace(/`([^`]+)`/g, '<code class="font-mono text-[0.86em] bg-[var(--card)] border border-[var(--line)] px-1 py-0.5 rounded">$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[var(--ink)]">$1</strong>')
-      .replace(/(^|\s)(\/(?:work|notes|resume|about|contact|graph|studio|collections)(?:\/[a-zA-Z0-9_-]*)*\/?)/g, '$1<a href="$2" class="underline text-[var(--accent)] hover:text-[var(--accent-hover)] font-mono text-[0.9em]">$2</a>');
-  }
-
   let pendingNavTimer: number | undefined;
-  function normalizeRoute(p: string): string {
-    const clean = (p || '/').split('?')[0].split('#')[0];
-    if (clean === '/') return '/';
-    return clean.endsWith('/') ? clean : `${clean}/`;
-  }
 
   function detectExplicitNavIntent(rawText: string): { url: string; label: string } | null {
     const s = String(rawText || '').trim();
@@ -2741,24 +2725,6 @@ import { SITE } from '../data/site';
     div.textContent = text;
     messagesInner.append(div);
     if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-
-  function renderDiffHtml(diffText: string): string {
-    if (!diffText) return '';
-    const rows = diffText.split('\n').map((line) => {
-      const esc = escapeHtml(line);
-      if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('@@')) {
-        return `<div class="px-2 py-0.5 text-[var(--muted)] bg-[var(--surface)]/70">${esc}</div>`;
-      }
-      if (line.startsWith('+')) {
-        return `<div class="px-2 py-0.5 bg-[var(--ok-tint)] text-[var(--ok)]">${esc}</div>`;
-      }
-      if (line.startsWith('-')) {
-        return `<div class="px-2 py-0.5 bg-red-500/15 text-red-600 dark:text-red-400">${esc}</div>`;
-      }
-      return `<div class="px-2 py-0.5 text-[var(--text)]">${esc}</div>`;
-    });
-    return `<div class="rounded-lg border border-[var(--line)] bg-[var(--card)] font-mono text-[10.5px] leading-snug max-h-48 overflow-auto">${rows.join('')}</div>`;
   }
 
   function renderToolStep(name: string, detail: string, mutated = false, diffText = '') {
@@ -4297,6 +4263,7 @@ import { SITE } from '../data/site';
   });
 
   const signOut = () => {
+    invalidateAuthStatus();
     conversations.owner.length = 0;
     isAuthed = false;
     setChatSubMode('ask');
@@ -4320,11 +4287,11 @@ import { SITE } from '../data/site';
     if (event.key === 'studio:logout') signOut();
   });
   window.addEventListener('studio:authenticated', () => {
+    invalidateAuthStatus();
     isAuthed = true;
     coworkToggle?.classList.remove('hidden');
   });
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
+  getAuthStatus()
     .then((s) => {
       if (s?.authenticated) {
         isAuthed = true;
@@ -4341,6 +4308,5 @@ import { SITE } from '../data/site';
         checkProactiveDigest();
         refreshSparksTray();
       }
-    })
-    .catch(() => {});
+    });
 </script>

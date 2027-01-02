@@ -40,7 +40,7 @@ fi
 CRYPT_READY=0
 if rclone listremotes --long 2>/dev/null | awk -v name="${RCLONE_CRYPT_REMOTE}:" '$1 == name && $2 == "crypt" { found=1 } END { exit !found }'; then
   CRYPT_READY=1
-elif [[ -f "${ROOT}/src/data/sparks.json" || -f "${ROOT}/src/data/noir-memory.json" || -f "${ROOT}/.agent_security.json" ]]; then
+elif [[ -f "${ROOT}/src/data/sparks.json" || -f "${ROOT}/src/data/noir-memory.json" || -f "${ROOT}/src/data/bookmarks.json" || -f "${ROOT}/.agent_security.json" ]]; then
   if [ "${REQUIRE_ENCRYPTED_PRIVATE:-0}" = "1" ]; then
     echo "Encrypted backup remote required for private data. Check RCLONE_CRYPT_REMOTE." >&2
     exit 1
@@ -60,6 +60,7 @@ rclone sync "${ROOT}" "${RCLONE_REMOTE}:Purrfolio/mirror" \
   --exclude 'node_modules/**' \
   --exclude 'src/data/sparks.json' \
   --exclude 'src/data/noir-memory.json' \
+  --exclude 'src/data/bookmarks.json' \
   --exclude '.publish-*/**' \
   --exclude 'dist/**' \
   --exclude '.astro/**' \
@@ -89,6 +90,7 @@ tar -czf "${SNAP_FILE}" \
   --exclude='node_modules' \
   --exclude='./src/data/sparks.json' \
   --exclude='./src/data/noir-memory.json' \
+  --exclude='./src/data/bookmarks.json' \
   --exclude='.publish-*' \
   --exclude='dist' \
   --exclude='.astro' \
@@ -118,11 +120,11 @@ else
   echo "      (Snapshots folder does not exist yet — skipping prune)"
 fi
 
-if printf '%s\n' "${REMOTES}" | grep -qx "${RCLONE_CRYPT_REMOTE}:"; then
+if [ "${CRYPT_READY}" -eq 1 ]; then
   echo "[3/3] Backing up private dotfiles & material/ -> encrypted ${RCLONE_CRYPT_REMOTE}:"
   PRIV_STAGE="${SNAP_DIR}/private"
   mkdir -p "${PRIV_STAGE}/src/data"
-  for private in sparks.json noir-memory.json; do
+  for private in sparks.json noir-memory.json bookmarks.json; do
     if [[ -f "${ROOT}/src/data/${private}" ]]; then
       cp -p "${ROOT}/src/data/${private}" "${PRIV_STAGE}/src/data/"
     fi

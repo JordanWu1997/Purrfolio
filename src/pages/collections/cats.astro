@@ -16,13 +16,18 @@ const albums = Array.from(new Set(cats.map((c) => c.data.album)));
         <p class="eyebrow">Photo Archive</p>
         <h1 class="page-title">Cat Albums</h1>
       </div>
-      <a
-        href="/studio/?action=new-cat"
-        id="cats-upload-btn"
-        class="hidden btn btn-primary text-xs min-h-[2.4rem]"
-      >
-        + Upload Cat Photo
-      </a>
+      <div class="flex flex-wrap gap-2">
+        <a href="/graph/?palace=1&room=cats-home" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          🏛 Cats Room ↗
+        </a>
+        <a
+          href="/studio/?action=new-cat"
+          id="cats-upload-btn"
+          class="hidden btn btn-primary text-xs min-h-[2.4rem]"
+        >
+          + Upload Cat Photo
+        </a>
+      </div>
     </div>
     <p class="page-lead">
       Everyday naps, window watches, and tiny moments. Tap any photo to open the lightbox (swipe left/right on phone, or use ← / → and Esc).
@@ -117,6 +122,8 @@ const albums = Array.from(new Set(cats.map((c) => c.data.album)));
 </BaseLayout>
 
 <script>
+  import { getAuthStatus } from '../../lib/authStatus';
+
   const gridEl = document.getElementById('cat-grid');
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-album-filter]');
   const figures = Array.from(document.querySelectorAll<HTMLElement>('#cat-grid figure'));
@@ -232,10 +239,7 @@ const albums = Array.from(new Set(cats.map((c) => c.data.album)));
     if (e.key === 'ArrowRight') showAt(activeIdx + 1);
   });
 
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('cats-upload-btn')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('cats-upload-btn')?.classList.remove('hidden');
+  });
 </script>

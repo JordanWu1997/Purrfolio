@@ -50,12 +50,18 @@ const cjkChars = (rawBody.match(/[\u4e00-\u9fff]/g) || []).length;
 const readMins = Math.max(1, Math.round(enWords / 220 + cjkChars / 420));
 const tocHeadings = (headings || []).filter((h) => h.depth >= 2 && h.depth <= 3);
 const hasMathLike = /(\$\$[\s\S]+?\$\$|\\[a-zA-Z]{2,}|\$[^$\n]{2,}\$)/.test(rawBody);
+const rasterImageMatch = rawBody.match(/(\/images\/[^\s)"']+\.(?:png|jpe?g|webp))/i);
+const noteOgImage = rasterImageMatch ? rasterImageMatch[1] : '/images/og-notes-default.png';
 ---
 
 <BaseLayout
   title={`${note.data.title} | Notes`}
   description={note.data.summary}
-  image={`/og/notes/${note.id}.svg`}
+  image={noteOgImage}
+  ogType="article"
+  publishedTime={note.data.date.toISOString()}
+  tags={note.data.tags}
+  articleAuthor={note.data.author}
 >
   <article class="container-editorial pt-10 sm:pt-12 pb-16 max-w-3xl" data-note-path={notePath} data-notion-md-file={notePath}>
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -190,17 +196,16 @@ const hasMathLike = /(\$\$[\s\S]+?\$\$|\\[a-zA-Z]{2,}|\$[^$\n]{2,}\$)/.test(rawB
 </BaseLayout>
 
 <script>
+  import { getAuthStatus } from '../../lib/authStatus';
+
   const ownerBar = document.getElementById('note-owner-bar');
   const quickBtn = document.getElementById('note-quick-edit-btn');
   quickBtn?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('inline-edit:toggle'));
   });
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) ownerBar?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) ownerBar?.classList.remove('hidden');
+  });
 
   // Progressive KaTeX Math Rendering (loads only on notes that contain LaTeX equations)
   const noteView = document.getElementById('note-rendered-view');

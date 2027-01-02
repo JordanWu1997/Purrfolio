@@ -1,0 +1,36 @@
+  <!-- Track D: 1-Click Shareable Recruiter Brief Link Generator -->
+  <div id="studio-brief-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print" role="dialog" aria-modal="true" aria-label="Recruiter Brief Link Generator">
+    <div class="w-full sm:max-w-lg card rounded-b-none sm:rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-lg)] border-[var(--line-strong)]" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="eyebrow">Track D · Career Conversion</p>
+          <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)]">🎯 Generate Tailored Recruiter Link</h3>
+        </div>
+        <button type="button" id="brief-close-btn" class="btn btn-ghost min-h-[2rem] px-2 text-sm" aria-label="Close Brief Generator">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <label class="block font-semibold text-[var(--ink)]">
+          Company / Team Name
+          <input type="text" id="brief-company" placeholder="e.g. NVIDIA Jetson Team" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]" />
+        </label>
+        <label class="block font-semibold text-[var(--ink)]">
+          Focus Lens
+          <select id="brief-lens" class="mt-1 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]">
+            <option value="llm">LLM &amp; Agentic AI</option>
+            <option value="cv">Computer Vision &amp; Edge</option>
+            <option value="physics">Physics &amp; Research</option>
+            <option value="all">All Experience</option>
+          </select>
+        </label>
+        <label class="block font-semibold text-[var(--ink)]">
+          Key Role Keywords (optional — auto-highlights matching bullets)
+          <input type="text" id="brief-jd" placeholder="e.g. Python, RAG, VLM, YOLO, OpenVINO, Docker" class="mt-1 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-base sm:text-xs text-[var(--ink)]" />
+        </label>
+        <div class="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2.5 font-mono text-[11px] text-[var(--ink)] break-all" id="brief-url-preview"></div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <a id="brief-open-link" href="/resume/" target="_blank" rel="noopener" class="btn btn-secondary min-h-[2.45rem] sm:min-h-[2.1rem] px-3 text-xs">Preview ↗</a>
+          <button type="button" id="brief-copy-btn" class="btn btn-primary min-h-[2.45rem] sm:min-h-[2.1rem] px-4 text-xs">📋 Copy Shareable Link</button>
+        </div>
+      </div>
+    </div>
+  </div>

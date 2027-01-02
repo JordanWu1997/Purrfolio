@@ -147,6 +147,75 @@ class VaultPkmTests(unittest.TestCase):
             self.assertEqual(after['spk-2']['status'], 'inbox')
             self.assertIn('src/data/sparks.json', gcommit.call_args.args[0])
 
+    def test_export_vault_auth_and_secret_exclusion(self):
+        import io
+        import zipfile
+        h_unauth = Mock(path='/api/edit/export-vault')
+        h_unauth._require_auth.return_value = False
+        server.PortfolioHandler.do_GET(h_unauth)
+        h_unauth._require_auth.assert_called_once()
+        h_unauth.send_response.assert_not_called()
+
+        # Populate a synthetic vault root containing secrets that MUST be excluded
+        vroot = self.root / 'vault_test'
+        (vroot / 'src' / 'content' / 'notes').mkdir(parents=True)
+        (vroot / 'src' / 'data').mkdir(parents=True)
+        (vroot / 'material').mkdir(parents=True)
+        (vroot / 'src' / 'content' / 'notes' / 'keep.md').write_text('# Keep', encoding='utf-8')
+        for name in ('sparks.json', 'noir-memory.json', 'palace-rooms.json', 'bookmarks.json'):
+            (vroot / 'src' / 'data' / name).write_text('[]', encoding='utf-8')
+        for forbidden in ('.env', '.studio_auth.json', '.llm_settings.json', '.agent_security.json', '.agent_audit.jsonl', '.contact_messages.json'):
+            (vroot / forbidden).write_text('TOP_SECRET', encoding='utf-8')
+        (vroot / 'material' / 'secret.txt').write_text('TOP_SECRET', encoding='utf-8')
+
+        raw_zip = server.build_vault_markdown_zip(vroot)
+        with zipfile.ZipFile(io.BytesIO(raw_zip), 'r') as zf:
+            names = set(zf.namelist())
+        self.assertIn('src/content/notes/keep.md', names)
+        for name in ('sparks.json', 'noir-memory.json', 'palace-rooms.json', 'bookmarks.json'):
+            self.assertIn(f'src/data/{name}', names)
+        for forbidden in ('.env', '.studio_auth.json', '.llm_settings.json', '.agent_security.json', '.agent_audit.jsonl', '.contact_messages.json', 'material/secret.txt'):
+            self.assertNotIn(forbidden, names)
+
+    def test_bookmarks_auth_validation_and_crud(self):
+        bm_file = self.root / 'bookmarks.json'
+        for method in (server.PortfolioHandler.do_GET, server.PortfolioHandler.do_POST, server.PortfolioHandler.do_PATCH, server.PortfolioHandler.do_DELETE):
+            h = Mock(path='/api/edit/bookmarks')
+            h._require_auth.return_value = False
+            method(h)
+            h._require_auth.assert_called_once()
+
+        with patch.object(server, 'BOOKMARKS_FILE', bm_file), patch.object(server, 'record_agent_audit'):
+            # Reject javascript: URL
+            h_bad = Mock(path='/api/edit/bookmarks')
+            h_bad._require_auth.return_value = True
+            h_bad._read_json.return_value = {'url': 'javascript:alert(1)', 'title': 'XSS'}
+            server.PortfolioHandler.do_POST(h_bad)
+            self.assertEqual(h_bad._send_json.call_args.args[0], 400)
+
+            # Create
+            h_add = Mock(path='/api/edit/bookmarks')
+            h_add._require_auth.return_value = True
+            h_add._read_json.return_value = {'id': 'bm-1', 'url': 'https://example.com/post', 'title': 'Example Post', 'tags': ['ai', 'rag'], 'status': 'unread'}
+            server.PortfolioHandler.do_POST(h_add)
+            self.assertEqual(h_add._send_json.call_args.args[0], 200)
+            self.assertEqual(h_add._send_json.call_args.args[1]['bookmark']['domain'], 'example.com')
+
+            # PATCH status -> distilled
+            h_patch = Mock(path='/api/edit/bookmarks')
+            h_patch._require_auth.return_value = True
+            h_patch._read_json.return_value = {'id': 'bm-1', 'status': 'distilled'}
+            server.PortfolioHandler.do_PATCH(h_patch)
+            self.assertEqual(h_patch._send_json.call_args.args[0], 200)
+            self.assertEqual(h_patch._send_json.call_args.args[1]['bookmark']['status'], 'distilled')
+
+            # DELETE
+            h_del = Mock(path='/api/edit/bookmarks?id=bm-1')
+            h_del._require_auth.return_value = True
+            server.PortfolioHandler.do_DELETE(h_del)
+            self.assertEqual(h_del._send_json.call_args.args[0], 200)
+            self.assertEqual(json.loads(bm_file.read_text(encoding='utf-8')), [])
+
 
 if __name__ == '__main__':
     unittest.main()

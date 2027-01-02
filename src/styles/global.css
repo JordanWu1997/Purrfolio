@@ -824,6 +824,44 @@ body.notion-edit-on [data-md-file].is-unsaved-dirty {
     text-decoration: none !important;
     color: #111111 !important;
   }
+
+  /* Strict 1-Page Compact PDF Print Layout */
+  html[data-print-compact="1"] {
+    font-size: 8.4pt !important;
+  }
+  html[data-print-compact="1"] body {
+    font-size: 8.4pt !important;
+    line-height: 1.28 !important;
+  }
+  html[data-print-compact="1"] #resume-card {
+    padding: 0 !important;
+    gap: 0.7rem !important;
+  }
+  html[data-print-compact="1"] #resume-card > * + * {
+    margin-top: 0.65rem !important;
+  }
+  html[data-print-compact="1"] #resume-card header {
+    padding-bottom: 0.45rem !important;
+  }
+  html[data-print-compact="1"] .resume-section h2 {
+    font-size: 10.5pt !important;
+    margin-bottom: 0.3rem !important;
+    padding-bottom: 0.15rem !important;
+  }
+  html[data-print-compact="1"] .resume-section > div.space-y-4 > * + * {
+    margin-top: 0.35rem !important;
+  }
+  html[data-print-compact="1"] .resume-section [data-domains] {
+    padding: 0.38rem 0.55rem !important;
+    border-color: #d4d4d8 !important;
+  }
+  html[data-print-compact="1"] [data-compact-optional] {
+    display: none !important;
+  }
+  html[data-print-compact="1"] .chip {
+    padding: 0.08rem 0.35rem !important;
+    font-size: 7.5pt !important;
+  }
 }
 
 /* Desktop Floating Chat Window Resize Handles */
@@ -1286,6 +1324,25 @@ html.kb-open #studio-mobile-dock,
 html.kb-open #fa-launcher:not(.cat-in-chat-arena),
 html.modal-open #fa-launcher:not(.cat-in-chat-arena) {
   display: none !important;
+}
+
+/* Optional Left-Handed Mobile Ergonomics (preserves dock order & keyboard guards) */
+@media (max-width: 1023px) {
+  html[data-handedness="left"] #studio-toast {
+    right: auto !important;
+    left: 0.75rem !important;
+  }
+  html[data-handedness="left"] #qs-fab {
+    right: auto !important;
+    left: 0.9rem !important;
+  }
+  html[data-handedness="left"] #mobile-thumb-sheet > div:last-child > div:first-child {
+    flex-direction: row-reverse;
+  }
+  html[data-handedness="left"] #fa-launcher {
+    right: auto !important;
+    left: 0.75rem !important;
+  }
 }
 
 @media (max-width: 767px) {

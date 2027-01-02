@@ -1,0 +1,23 @@
+<!-- Pending Publish Queue & Agent Audit Modal -->
+<div id="studio-publish-queue-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs p-0 sm:p-4 items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Publish Queue and Audit">
+  <div class="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl border border-[var(--line-strong)] bg-[var(--card)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[var(--shadow-lg)] space-y-3.5 max-h-[86dvh] flex flex-col">
+    <div class="mx-auto sm:hidden h-1 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden="true"></div>
+    <div class="flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <p class="eyebrow">Release Control</p>
+        <h2 class="text-lg font-semibold text-[var(--ink)]">Publish Queue &amp; Audit</h2>
+      </div>
+      <button type="button" id="pq-close-btn" class="icon-btn-sm bg-[var(--surface)] text-[var(--muted)]" aria-label="Close Publish Queue">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5 text-xs shrink-0">
+      <button type="button" data-pq-tab="pending" class="pq-tab pill-filter is-active min-h-[2.45rem] justify-center font-semibold">Pending Changes</button>
+      <button type="button" data-pq-tab="audit" class="pq-tab pill-filter min-h-[2.45rem] justify-center font-semibold">Agent Audit Log</button>
+    </div>
+    <div id="pq-panel-pending" class="flex-1 min-h-0 overflow-y-auto space-y-2 text-xs"></div>
+    <div id="pq-panel-audit" class="hidden flex-1 min-h-0 overflow-y-auto space-y-2 text-xs"></div>
+    <div class="pt-2 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <p id="pq-status" class="text-xs text-[var(--muted)]"></p>
+      <button type="button" id="pq-publish-all-btn" class="btn btn-primary min-h-[2.6rem] px-4 text-xs">🚀 Publish All Live</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+  <!-- Studio Ctrl/Cmd+K Quick Switcher -->
+  <div
+    id="studio-quick-switcher"
+    class="fixed inset-0 z-50 hidden items-start justify-center bg-black/55 backdrop-blur-xs pt-[10vh] px-3 sm:px-4"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Studio Quick Switcher"
+  >
+    <div class="card w-full max-w-xl shadow-[var(--shadow-lg)] overflow-hidden bg-[var(--card)]">
+      <div class="p-3 border-b border-[var(--line)] flex items-center gap-2 bg-[var(--surface)]/60">
+        <span class="text-xs font-mono text-[var(--muted)]">⌘K</span>
+        <input
+          type="text"
+          id="studio-qs-input"
+          autocomplete="off"
+          placeholder="Jump to any note, project, cat photo, sheet, or command…"
+          class="flex-1 bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
+        />
+        <button type="button" id="studio-qs-close" class="text-xs font-mono text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded px-1.5 py-0.5 cursor-pointer">Esc</button>
+      </div>
+      <div id="studio-qs-list" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>

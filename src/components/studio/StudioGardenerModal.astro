@@ -1,0 +1,43 @@
+<!-- Proactive AI Site Gardener Modal (PC centered / Phone bottom-sheet, approval-gated Noir fixes!) -->
+<div
+  id="studio-gardener-modal"
+  class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Proactive AI Site Gardener"
+>
+  <div
+    class="w-full sm:max-w-xl max-h-[86vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
+    style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
+  >
+    <div class="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <p class="eyebrow text-[var(--ok)]">Proactive Vault Audit</p>
+        <h3 class="text-base sm:text-lg font-semibold text-[var(--ink)] flex items-center gap-2">
+          <span>🌿 AI Site Gardener</span>
+          <span id="gardener-score-badge" class="rounded-full bg-[var(--ok-tint)] border border-[var(--ok)]/40 px-2 py-0.5 text-[11px] font-mono text-[var(--ok)]">Scanning…</span>
+        </h3>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="gardener-refresh-btn" class="btn btn-secondary min-h-[2.1rem] py-0.5 px-2.5 text-xs">↻ Re-scan</button>
+        <button type="button" id="gardener-close-btn" class="btn btn-ghost min-h-[2.1rem] px-2 text-sm" aria-label="Close Site Gardener">✕</button>
+      </div>
+    </div>
+
+    <div id="gardener-body" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 text-xs">
+      <p class="text-[var(--muted)]">Scanning projects, notes, [[wikilinks]], sparks, and uploaded media…</p>
+    </div>
+
+    <div class="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/70 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <span class="text-[11px] text-[var(--muted)]">All AI fixes use surgical patches; deletions always ask approval.</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="gardener-weekly-btn" class="btn btn-secondary min-h-[2.2rem] py-1 px-3 text-xs">
+          🗓 Weekly Digest
+        </button>
+        <button type="button" id="gardener-fix-all-btn" class="btn btn-primary min-h-[2.2rem] py-1 px-3.5 text-xs">
+          ✦ Garden with <span data-cat-name-only>Noir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

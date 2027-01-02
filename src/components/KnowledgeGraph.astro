@@ -142,6 +142,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
             <h3 class="kg-td-query font-semibold text-xs sm:text-[13px] text-[var(--ink)] truncate mt-0.5"></h3>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="kg-td-compare h-7 px-2 rounded-md border border-[var(--line-strong)] bg-[var(--card)] text-[var(--ink)] text-[10.5px] font-mono cursor-pointer whitespace-nowrap" aria-pressed="false" title="Compare Flat BM25 vs. 4-Stage Palace-RAG">⚖ Compare</button>
             <button type="button" class="kg-td-play h-7 px-2 rounded-md border border-[var(--accent-soft)] bg-[var(--accent-tint)] text-[var(--ink)] text-[10.5px] font-mono cursor-pointer whitespace-nowrap" title="Auto-play stages 1 to 4">▶ Play</button>
             <button type="button" class="kg-td-close h-7 w-7 rounded-md hover:bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer flex items-center justify-center" aria-label="Close trace">✕</button>
           </div>
@@ -164,6 +165,8 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
 </div>
 
 <script>
+  import { getAuthStatus } from '../lib/authStatus';
+
   const GROUP_COLORS: Record<string, string> = {
     project: '#d46b4c',
     note: '#3f916c',
@@ -210,6 +213,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
     const traceDrawer = root.querySelector<HTMLElement>('.kg-trace-drawer');
     const tdEngine = root.querySelector<HTMLElement>('.kg-td-engine');
     const tdQuery = root.querySelector<HTMLElement>('.kg-td-query');
+    const tdCompareBtn = root.querySelector<HTMLButtonElement>('.kg-td-compare');
     const tdPlayBtn = root.querySelector<HTMLButtonElement>('.kg-td-play');
     const tdBody = root.querySelector<HTMLElement>('.kg-td-body');
     const hintMobile = root.querySelector<HTMLElement>('.kg-hint-mobile');
@@ -223,6 +227,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
     let drawerShelfFilter = 'all';
     let traceData: any = null;
     let traceStep = 1;
+    let compareMode = false;
     let traceTimer: number | null = null;
     let includePrivate = false;
     let privateLoaded = false;
@@ -804,9 +809,16 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
 
       if (tdEngine) tdEngine.textContent = traceData.engine === 'sqlite-fts5' ? 'SQLite FTS5' : 'Client fallback';
       if (tdQuery) tdQuery.textContent = `“${exp.query || ''}”`;
+      if (tdCompareBtn) {
+        tdCompareBtn.setAttribute('aria-pressed', String(compareMode));
+        tdCompareBtn.classList.toggle('bg-[var(--ink)]', compareMode);
+        tdCompareBtn.classList.toggle('text-[var(--bg)]', compareMode);
+        tdCompareBtn.classList.toggle('bg-[var(--card)]', !compareMode);
+        tdCompareBtn.classList.toggle('text-[var(--ink)]', !compareMode);
+      }
       traceDrawer.querySelectorAll<HTMLButtonElement>('[data-trace-step]').forEach((b) => {
         const s = Number(b.dataset.traceStep);
-        const active = s === traceStep;
+        const active = !compareMode && s === traceStep;
         b.classList.toggle('bg-[var(--ink)]', active);
         b.classList.toggle('text-[var(--bg)]', active);
         b.classList.toggle('border-[var(--ink)]', active);
@@ -817,6 +829,48 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
 
       const callout = (title: string, desc: string) =>
         `<div class="rounded-lg border border-[var(--accent-soft)] bg-[var(--accent-tint)] p-2.5 space-y-0.5"><p class="font-semibold text-[var(--ink)] text-[11px]">${title}</p><p class="text-[10.5px] text-[var(--text)] leading-relaxed">${desc}</p></div>`;
+
+      if (compareMode) {
+        const flatList = Array.isArray(exp.flatBaseline) ? exp.flatBaseline : [];
+        const palaceList = Array.isArray(stC.rrfFused) ? stC.rrfFused : [];
+        const flatRankMap = new Map<string, number>(flatList.map((f: any, idx: number) => [String(f.id), idx + 1]));
+        const flatHtml = flatList.map((f: any, idx: number) => `
+          <div class="rounded-md border border-[var(--line)] bg-[var(--surface)]/55 px-2 py-1.5 space-y-0.5">
+            <p class="text-[10.5px] font-medium text-[var(--ink)] truncate"><span class="font-mono text-[var(--muted)] mr-1">#${idx + 1}</span>${escHtml(f.title)}</p>
+            <p class="font-mono text-[9px] text-[var(--muted)]">bm25 ${Number(f.bm25 || 0).toFixed(2)} · ${escHtml(f.roomId || '')}</p>
+          </div>`).join('') || '<p class="text-[10px] text-[var(--muted)] py-3 text-center">No flat FTS hits.</p>';
+        const palaceHtml = palaceList.map((f: any, idx: number) => {
+          const pRank = idx + 1;
+          const fRank = flatRankMap.get(String(f.id));
+          let deltaBadge = '<span class="rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 px-1 py-0.2 text-[8.5px] font-mono">+NEW</span>';
+          if (fRank != null) {
+            const diff = fRank - pRank;
+            if (diff > 0) deltaBadge = `<span class="rounded bg-[var(--ok-tint)] text-[var(--ok)] px-1 py-0.2 text-[8.5px] font-mono">↑${diff}</span>`;
+            else if (diff < 0) deltaBadge = `<span class="rounded bg-[var(--surface)] text-[var(--muted)] px-1 py-0.2 text-[8.5px] font-mono">↓${Math.abs(diff)}</span>`;
+            else deltaBadge = `<span class="rounded bg-[var(--surface)] text-[var(--muted)] px-1 py-0.2 text-[8.5px] font-mono">=</span>`;
+          }
+          const extras = [
+            f.viaCorridor ? '1-HOP' : '',
+            f.rescuedByFallback ? 'RRF' : '',
+            f.denseRank != null ? 'DENSE' : '',
+            f.rerankScore != null ? 'RR' : '',
+          ].filter(Boolean).join(' · ');
+          return `
+            <div class="rounded-md border ${f.viaCorridor ? 'border-indigo-500/40 bg-indigo-500/8' : f.rescuedByFallback ? 'border-amber-500/40 bg-amber-500/8' : 'border-[var(--accent-soft)]/70 bg-[var(--accent-tint)]/45'} px-2 py-1.5 space-y-0.5">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[10.5px] font-medium text-[var(--ink)] truncate"><span class="font-mono text-[var(--muted)] mr-1">#${pRank}</span>${escHtml(f.title)}</p>
+                ${deltaBadge}
+              </div>
+              <p class="font-mono text-[9px] text-[var(--muted)]">rrf ${Number(f.rrfScore || 0).toFixed(4)}${extras ? ` · ${extras}` : ''}</p>
+            </div>`;
+        }).join('') || '<p class="text-[10px] text-[var(--muted)] py-3 text-center">No palace hits.</p>';
+        tdBody.innerHTML = callout('Side-by-Side: Flat BM25 vs. Palace-RAG', 'Compare raw keyword FTS5 ordering against <strong>Room Routing + Salience Decay + 1-Hop Corridors + RRF</strong> (plus optional Dense &amp; Reranker stages when enabled).')
+          + `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="space-y-1.5"><p class="font-mono text-[9.5px] uppercase tracking-wider text-[var(--muted)]">Flat BM25 (${flatList.length})</p>${flatHtml}</div>
+              <div class="space-y-1.5"><p class="font-mono text-[9.5px] uppercase tracking-wider text-[var(--accent)]">Palace-RAG (${palaceList.length})</p>${palaceHtml}</div>
+            </div>`;
+        return;
+      }
 
       if (traceStep === 1) {
         const termsHtml = (exp.queryTerms || []).map((t: string) => `<span class="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--line)] font-mono text-[10px] text-[var(--ink)]">${escHtml(t)}</span>`).join('') || '<span class="text-[var(--muted)]">none</span>';
@@ -874,6 +928,10 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
         const rrBanner = rrInfo.applied
           ? `<div class="rounded-lg border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2.5 py-1.5 text-[10.5px] text-[var(--ink)]">🎯 <strong>Cross-Encoder Reranked</strong> via <code class="font-mono text-[10px]">${escHtml(rrInfo.model || 'rerank')}</code> (${Number(rrInfo.latencyMs || 0)}ms)</div>`
           : `<div class="rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 px-2.5 py-1.5 text-[10.5px] text-[var(--muted)]">🎯 <strong>Reranker:</strong> ${rrInfo.enabled ? `Skipped (${escHtml(rrInfo.reason || 'error')})` : 'OFF (RRF k=60 only · enable in <a href="/studio/?view=llm" class="text-[var(--accent)] hover:underline">Studio → LLM Stage 05</a>)'}</div>`;
+        const dnInfo = stC.dense || { enabled: false, applied: false };
+        const dnBanner = dnInfo.applied
+          ? `<div class="rounded-lg border border-[var(--ok)]/40 bg-[var(--ok-tint)] px-2.5 py-1.5 text-[10.5px] text-[var(--ink)]">🧲 <strong>Dense Vectors Blended</strong> via <code class="font-mono text-[10px]">${escHtml(dnInfo.model || 'embed')}</code> (${Number(dnInfo.hits || 0)} hits · ${Number(dnInfo.latencyMs || 0)}ms)</div>`
+          : `<div class="rounded-lg border border-[var(--line)] bg-[var(--surface)]/65 px-2.5 py-1.5 text-[10.5px] text-[var(--muted)]">🧲 <strong>Dense Embeddings:</strong> ${dnInfo.enabled ? `Skipped (${escHtml(dnInfo.reason || 'no vectors')})` : 'OFF (FTS5 BM25 + RRF · enable in <a href="/studio/?view=llm" class="text-[var(--accent)] hover:underline">Stage 05c</a>)'}</div>`;
         const rrfHtml = (stC.rrfFused || []).map((f: any, idx: number) => `
           <div class="rounded-lg border ${f.rescuedByFallback ? 'border-amber-500/50 bg-amber-500/10' : f.viaCorridor ? 'border-indigo-500/40 bg-indigo-500/10' : 'border-[var(--line)] bg-[var(--surface)]/50'} px-2 py-1.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -884,6 +942,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
           </div>`).join('');
         tdBody.innerHTML = callout('Stage C — 1-Hop Corridors & RRF Safety Net', `Follow explicit wikilinks &amp; rare-tag corridors (weight ≥ 0.5) to pull related context, then fuse spatial + global ranks via <strong>Reciprocal Rank Fusion</strong> (<code class="font-mono text-[10px]">k=${stC.rrfK || 60}</code>) so cross-room queries never miss hits.`)
           + rrBanner
+          + dnBanner
           + `<div class="space-y-1.5"><p class="font-mono text-[9.5px] uppercase tracking-wider text-[var(--muted)]">Fused Ranking (Spatial + Global)</p>${rrfHtml}</div>`
           + `<div class="space-y-1.5"><p class="font-mono text-[9.5px] uppercase tracking-wider text-[var(--muted)]">Walked Corridors (${(stC.corridors || []).length})</p>${corHtml}</div>`;
       } else {
@@ -948,6 +1007,7 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
           explanation: {
             query: clean,
             queryTerms: terms,
+            flatBaseline: matches.map((m, i) => ({ id: m.id, graphId: m.id, roomId: m.roomId, shelfId: m.shelfId, title: m.label, kind: m.group, route: m.url, bm25: Math.max(0.5, 4 - i * 0.5), rank: i + 1 })),
             stageA: {
               candidateRooms: rooms.map((r) => ({ id: r.id, title: r.title, icon: r.icon, color: r.color, keywordScore: rCounts[r.id] || 0, ftsBoost: 0, pathPrior: 0, score: rCounts[r.id] || 0, selected: topRooms.includes(r.id) })),
               routedRoomIds: topRooms,
@@ -974,7 +1034,12 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
       b.addEventListener('click', () => runPalaceTrace(b.dataset.tracePreset || ''));
     });
     traceDrawer?.querySelectorAll<HTMLButtonElement>('[data-trace-step]').forEach((b) => {
-      b.addEventListener('click', () => { stopTracePlay(); setTraceStep(Number(b.dataset.traceStep || 1)); });
+      b.addEventListener('click', () => { compareMode = false; stopTracePlay(); setTraceStep(Number(b.dataset.traceStep || 1)); });
+    });
+    tdCompareBtn?.addEventListener('click', () => {
+      compareMode = !compareMode;
+      stopTracePlay();
+      renderTraceDrawer();
     });
     root.querySelector('.kg-td-close')?.addEventListener('click', clearTrace);
     tdPlayBtn?.addEventListener('click', () => {
@@ -1710,14 +1775,11 @@ const { focusNodeId = '', height = '72vh', compact = false } = Astro.props;
     });
 
     // Owner-only live Private overlay (never baked into static dist/api/graph.json)
-    fetch('/api/auth/status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((st) => {
-        if (st?.authenticated && privateToggleBtn) {
-          privateToggleBtn.classList.remove('hidden');
-        }
-      })
-      .catch(() => {});
+    getAuthStatus().then((st) => {
+      if (st?.authenticated && privateToggleBtn) {
+        privateToggleBtn.classList.remove('hidden');
+      }
+    });
 
     privateToggleBtn?.addEventListener('click', async () => {
       includePrivate = !includePrivate;

@@ -1,14 +1,22 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedEntries } from '../../lib/publication.js';
+import rawBookmarks from '../../data/bookmarks.json';
 
 const cats = await getCollection('cats');
 const sheets = await getCollection('sheets');
+const cultureNotes = publishedEntries(await getCollection('notes')).filter(
+  (n) => n.data.type === 'movie' || n.data.type === 'book'
+);
+const publicBookmarks = (rawBookmarks as { visibility?: string }[]).filter(
+  (b) => b.visibility !== 'private'
+);
 ---
 
 <BaseLayout
   title="Collections | Kuan-Hsien Wu"
-  description="Cat photo albums, image-based music sheet library, and creative collections."
+  description="Cat photo albums, image-based music sheet library, films & books shelf, and read-it-later bookmarks."
 >
   <section class="container-editorial page-hero pb-16">
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -20,13 +28,13 @@ const sheets = await getCollection('sheets');
         <a href="/studio/?view=media" id="col-media-btn" class="hidden btn btn-primary text-xs min-h-[2.4rem]">
           ▣ Media &amp; File Browser
         </a>
-        <a href="/graph/" class="btn btn-secondary text-xs min-h-[2.4rem]">
-          ✦ Knowledge Graph
+        <a href="/graph/?palace=1" class="btn btn-secondary text-xs min-h-[2.4rem]">
+          🏛 Memory Palace
         </a>
       </div>
     </div>
     <p class="page-lead">
-      Visual and musical corners outside of work—organized so new photos and scanned sheets drop right in.
+      Visual, musical, and reading corners outside of work—linked directly into the Memory Palace so ideas connect effortlessly.
     </p>
 
     <div class="mt-10 grid gap-6 md:grid-cols-2">
@@ -71,21 +79,33 @@ const sheets = await getCollection('sheets');
         <div class="p-6">
           <p class="eyebrow">{sheets.length} Pieces</p>
           <h2 class="text-2xl text-[var(--ink)] mt-1">Music Sheets</h2>
-          <p class="text-sm text-[var(--text)] mt-2">Image-based sheet viewer with 1-page / 2-page spread, zoom, warm paper, and night-invert modes.</p>
+          <p class="text-sm text-[var(--text)] mt-2">Image-based sheet viewer with 2-page spread, BPM metronome, auto-scroll, and practice logs.</p>
         </div>
       </a>
 
-      <a href="/notes/" class="card card-hover overflow-hidden flex flex-col">
-        <div class="aspect-[4/3] bg-[var(--surface)] flex items-center justify-center border-b border-[var(--line)] p-8 text-center">
+      <a href="/collections/culture/" class="card card-hover overflow-hidden flex flex-col">
+        <div class="aspect-[4/3] bg-pink-500/8 flex items-center justify-center border-b border-[var(--line)] p-8 text-center">
           <div>
-            <p class="font-serif-editorial text-3xl text-[var(--ink)]">Paintings, Films &amp; Books</p>
-            <p class="text-xs text-[var(--muted)] mt-2">Browse everything in Notes &amp; Habits</p>
+            <p class="text-5xl mb-2" aria-hidden="true">🎬 📖</p>
+            <p class="font-serif-editorial text-3xl text-[var(--ink)]">Films &amp; Books Shelf</p>
+            <p class="text-xs text-[var(--muted)] mt-2">Ratings · Watching/Reading status · Notes</p>
           </div>
         </div>
         <div class="p-6">
-          <p class="eyebrow">Coming &amp; Ongoing</p>
-          <h2 class="text-2xl text-[var(--ink)] mt-1">Creative Log</h2>
-          <p class="text-sm text-[var(--text)] mt-2">Paintings, guitar practice reflections, movie notes, and book excerpts live cleanly in Notes.</p>
+          <p class="eyebrow">{cultureNotes.length} Reviews &amp; Logs</p>
+          <h2 class="text-2xl text-[var(--ink)] mt-1">Films &amp; Books</h2>
+          <p class="text-sm text-[var(--text)] mt-2">Filter watched movies and books by status, rating, and keyword—synced straight from Notes.</p>
+        </div>
+      </a>
+
+      <a href="/collections/bookmarks/" class="card card-hover overflow-hidden flex flex-col md:col-span-2">
+        <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="eyebrow">Reading Queue · {publicBookmarks.length} Public Links</p>
+            <h2 class="text-2xl text-[var(--ink)] mt-1">🔖 Read-It-Later Bookmarks</h2>
+            <p class="text-sm text-[var(--text)] mt-1.5">Saved documentation, papers, and technical references clipped in Studio and tracked from unread → read → distilled.</p>
+          </div>
+          <span class="btn btn-secondary text-xs min-h-[2.3rem] shrink-0 self-start sm:self-center">Open Queue →</span>
         </div>
       </a>
     </div>
@@ -93,10 +113,9 @@ const sheets = await getCollection('sheets');
 </BaseLayout>
 
 <script>
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('col-media-btn')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  import { getAuthStatus } from '../../lib/authStatus';
+
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('col-media-btn')?.classList.remove('hidden');
+  });
 </script>

@@ -1,0 +1,21 @@
+<!-- Wave 2: Read-It-Later Bookmarks Queue Modal -->
+<div
+  id="studio-bookmarks-modal"
+  class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Bookmarks Queue"
+>
+  <div class="w-full sm:max-w-xl max-h-[85vh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]">
+    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]">
+      <div class="min-w-0">
+        <h2 class="text-sm font-semibold text-[var(--ink)]">🔖 Read-It-Later Bookmarks</h2>
+        <p class="text-[11px] text-[var(--muted)]">Cycle links Unread → Read → Distilled · Syncs to <a href="/collections/bookmarks/" target="_blank" class="text-[var(--accent)] hover:underline">/collections/bookmarks/ ↗</a></p>
+      </div>
+      <button type="button" id="bm-modal-close" class="btn btn-secondary min-h-[2.2rem] px-2.5 text-xs shrink-0">✕</button>
+    </div>
+    <div id="bm-modal-list" class="p-4 flex-1 min-h-0 overflow-y-auto space-y-2 text-xs">
+      <p class="text-[var(--muted)]">Loading bookmarks…</p>
+    </div>
+  </div>
+</div>

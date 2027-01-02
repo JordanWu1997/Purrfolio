@@ -1,0 +1,106 @@
+  <!-- Phone Thumb-Zone Bottom Sheet / PC Quick Modal for In-Cell AI Actions -->
+  <div
+    id="studio-ai-sheet"
+    class="kb-sheet-overlay fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4 no-print"
+    style="bottom: var(--kb-offset, 0px);"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Cell AI Quick Actions"
+  >
+    <div
+      class="kb-sheet-card w-full sm:max-w-lg max-h-[86dvh] card rounded-b-none sm:rounded-2xl flex flex-col overflow-hidden shadow-[var(--shadow-lg)] border-[var(--line-strong)]"
+    >
+      <div class="px-4 pt-4 pb-2.5 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-start justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p class="eyebrow">Writing Assistant · Replace / Append / Copy</p>
+          <h3 id="studio-ai-sheet-title" class="text-base sm:text-lg font-semibold text-[var(--ink)] mt-0.5 truncate">✦ Cell AI Actions</h3>
+        </div>
+        <button type="button" id="studio-ai-sheet-close" class="btn btn-ghost min-h-[2rem] px-2 text-sm shrink-0" aria-label="Close AI actions">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto min-h-0 p-4 space-y-3">
+        <!-- 2-Column Thumb-Friendly Action Grid (All 10 Writing Actions, Phone >= 44px!) -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" data-sheet-ai="fix_typos" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--accent-soft)] bg-[var(--accent-tint)]/75 hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">✓ Fix Typos</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Clean typing &amp; voice STT</div>
+          </button>
+          <button type="button" data-sheet-ai="grammar" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">🔍 Grammar &amp; Style</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Fix grammar, tone &amp; flow</div>
+          </button>
+          <button type="button" data-sheet-ai="grammar_notes" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">📋 Grammar Notes</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Before → After bullets</div>
+          </button>
+          <button type="button" data-sheet-ai="organize" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">🗂 Organize</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Structure rough thoughts</div>
+          </button>
+          <button type="button" data-sheet-ai="summarize" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">✨ Summarize</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Distill messy notes/audio</div>
+          </button>
+          <button type="button" data-sheet-ai="continue" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">➜ Continue</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Keep writing from end</div>
+          </button>
+          <button type="button" data-sheet-ai="draft" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">📝 Expand</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Flesh out rough bullets</div>
+          </button>
+          <button type="button" data-sheet-ai="polish" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">🪄 Polish</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Sharper editorial flow</div>
+          </button>
+          <button type="button" data-sheet-ai="translate" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">🌐 EN↔繁中</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Bilingual translation</div>
+          </button>
+          <button type="button" data-sheet-ai="cite" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">🔗 Auto-Link</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Insert real [[wikilinks]]</div>
+          </button>
+        </div>
+
+        <!-- Side Tools: /btw & Image AI (matched 2-line left-aligned card style) -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" id="studio-ai-sheet-btw" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">💬 Quick Discuss</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Ephemeral /btw side chat</div>
+          </button>
+          <button type="button" id="studio-ai-sheet-image" class="min-h-[2.85rem] px-3 py-2 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] hover:border-[var(--accent)] text-left cursor-pointer transition-colors">
+            <div class="font-semibold text-[var(--ink)]">📷 Write from Image</div>
+            <div class="text-[10.5px] text-[var(--muted)]">Caption, paragraph or OCR</div>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-xs">
+          <button type="button" id="studio-ai-sheet-speak" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
+            <span>Dictate Here</span>
+          </button>
+          <button type="button" id="studio-ai-sheet-noir" class="btn btn-secondary min-h-[2.3rem] sm:min-h-[2rem] px-3 text-xs rounded-xl whitespace-nowrap">
+            <span>Open in Noir Chat ↗</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Custom Instruction Row with Voice (rides right above phone keyboard!) -->
+      <form id="studio-ai-custom-form" class="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/85 flex items-center gap-1.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+        <button type="button" id="studio-ai-custom-mic" class="btn btn-secondary min-h-[2.5rem] sm:min-h-[2.15rem] w-[2.5rem] sm:w-[2.15rem] px-0 text-xs rounded-lg shrink-0" title="Dictate custom instruction" aria-label="Dictate custom instruction">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
+        </button>
+        <input
+          type="text"
+          id="studio-ai-custom-input"
+          enterkeyhint="send"
+          placeholder="Or tell AI how to edit this block…"
+          class="flex-1 min-w-0 rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 py-2 text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+        />
+        <button type="submit" class="btn btn-primary min-h-[2.5rem] sm:min-h-[2.15rem] px-3.5 text-xs rounded-xl shrink-0">
+          Run ✦
+        </button>
+      </form>
+    </div>
+  </div>

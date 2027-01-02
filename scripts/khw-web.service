@@ -10,6 +10,7 @@ ExecStart=/usr/bin/python3 /home/ubuntu/Desktop/Web/server.py --port 8000 --bind
 Restart=always
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
+Environment=SITE_URL=https://www.jordankhwu.dev
 Environment=PATH=/home/ubuntu/.local/node/bin:/usr/local/bin:/usr/bin:/bin
 
 [Install]

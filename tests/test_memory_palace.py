@@ -309,7 +309,7 @@ class MemoryPalaceServerPolicyTests(unittest.TestCase):
             self.assertTrue(data['ok'])
             self.assertEqual(data['stats']['rooms'], 7)
 
-            # Add a new room
+            # Add a new room WITH shelves
             h_room = Mock(path='/api/edit/palace/rooms')
             h_room._require_auth.return_value = True
             h_room._read_json.return_value = {
@@ -320,10 +320,40 @@ class MemoryPalaceServerPolicyTests(unittest.TestCase):
                 'wing': 'public',
                 'summary': 'Whisper STT and TTS experiments',
                 'keywords': ['whisper', 'tts', 'stt'],
+                'shelves': [
+                    {'id': 'stt-bench', 'title': 'STT Benchmarks', 'keywords': ['whisper', 'stt']},
+                    {'id': 'tts-voices', 'title': 'TTS Voices', 'keywords': ['tts', 'voice']},
+                ],
             }
             server.PortfolioHandler.do_POST(h_room)
             self.assertEqual(h_room._send_json.call_args.args[0], 200)
             self.assertEqual(h_room._send_json.call_args.args[1]['stats']['rooms'], 8)
+            saved_audio = next(r for r in json.loads(self.palace.rooms_file.read_text(encoding='utf-8')) if r['id'] == 'audio-lab')
+            self.assertEqual(len(saved_audio['shelves']), 2)
+
+            # Updating room metadata without passing shelves must preserve existing shelves
+            h_room_upd = Mock(path='/api/edit/palace/rooms')
+            h_room_upd._require_auth.return_value = True
+            h_room_upd._read_json.return_value = {
+                'id': 'audio-lab',
+                'title': 'Audio & Speech Lab v2',
+                'icon': '🎙',
+                'color': '#06b6d4',
+                'wing': 'public',
+                'summary': 'Updated description',
+                'keywords': ['whisper', 'tts', 'stt'],
+            }
+            server.PortfolioHandler.do_POST(h_room_upd)
+            self.assertEqual(h_room_upd._send_json.call_args.args[0], 200)
+            saved_audio_v2 = next(r for r in json.loads(self.palace.rooms_file.read_text(encoding='utf-8')) if r['id'] == 'audio-lab')
+            self.assertEqual(saved_audio_v2['title'], 'Audio & Speech Lab v2')
+            self.assertEqual([s['id'] for s in saved_audio_v2['shelves']], ['stt-bench', 'tts-voices'])
+            conn = self.palace._connect()
+            try:
+                row = conn.execute('SELECT shelves_json FROM palace_rooms WHERE id = ?', ('audio-lab',)).fetchone()
+                self.assertEqual([s['id'] for s in json.loads(row['shelves_json'])], ['stt-bench', 'tts-voices'])
+            finally:
+                conn.close()
 
             # Run consolidation
             h_con = Mock(path='/api/edit/palace/consolidate')
@@ -423,6 +453,78 @@ class MemoryPalaceServerPolicyTests(unittest.TestCase):
             server.PortfolioHandler.do_POST(h)
         self.assertEqual(h._send_json.call_args.args[0], 200)
         self.assertEqual(h._send_json.call_args.args[1]['ranked'][0]['index'], 1)
+
+    def test_embeddings_defaults_dense_recall_and_flat_baseline_isolation(self) -> None:
+        defs = server.default_llm_settings()
+        self.assertFalse(defs['embeddingsEnabled'])
+        with tempfile.TemporaryDirectory() as td:
+            sf = Path(td) / 'llm.json'
+            with patch.object(server, 'LLM_SETTINGS_FILE', sf):
+                saved = server.save_llm_settings({
+                    'embeddingsEnabled': True,
+                    'embeddingsBaseUrl': 'http://127.0.0.1:18083/v1',
+                    'embeddingsModel': 'bge-m3',
+                    'embeddingsApiKey': 'sk-emb-secret-999999',
+                })
+                masked = server.mask_llm_settings(saved)
+                self.assertNotIn('embeddingsApiKey', masked)
+                self.assertTrue(masked['hasEmbeddingsKey'])
+
+        # Fake deterministic 2D embedder pointing private note near query
+        def fake_embed(texts):
+            vecs = []
+            for t in texts:
+                tl = t.lower()
+                if 'secretowneronly' in tl or 'private' in tl:
+                    vecs.append([0.99, 0.05])
+                elif 'public' in tl or 'llm' in tl:
+                    vecs.append([0.85, 0.52])
+                else:
+                    vecs.append([0.1, 0.99])
+            return {'ok': True, 'model': 'fake-emb', 'dims': 2, 'vectors': vecs, 'latencyMs': 4}
+
+        sync_out = self.palace.sync_embeddings(fake_embed, audience='owner')
+        self.assertTrue(sync_out['ok'])
+        self.assertGreaterEqual(sync_out['indexed'], 2)
+
+        res = self.palace.recall('SecretOwnerOnly private llm', audience='public', limit=4, explain=True, embedder=fake_embed)
+        self.assertTrue(res['explanation']['stageC']['dense']['applied'])
+        self.assertIn('flatBaseline', res['explanation'])
+        blob = json.dumps({'loci': res['loci'], 'flat': res['explanation']['flatBaseline']}, ensure_ascii=False)
+        self.assertNotIn('SecretOwnerOnly', blob)
+        self.assertNotIn('priv-note', blob)
+
+    def test_wave3_endpoints_auth_and_routing_gateway(self) -> None:
+        for path in ('/api/edit/embeddings-test', '/api/edit/palace/embed-sync', '/api/edit/routing-test'):
+            h = Mock(path=path)
+            h._require_auth.return_value = False
+            server.PortfolioHandler.do_POST(h)
+            h._send_json.assert_not_called()
+
+        base_cfg = {
+            'baseUrl': 'http://primary:18080/v1',
+            'model': 'strong-30b',
+            'routingEnabled': False,
+            'routingShadowMode': True,
+            'routingFastBaseUrl': 'http://fast:18081/v1',
+            'routingFastModel': 'fast-3b',
+            'routingAllowPrivateFast': False,
+        }
+        # Disabled default
+        self.assertEqual(server.decide_model_route('Hi', cfg=base_cfg)['reason'], 'routing-disabled')
+        # Shadow mode logs fast decision but keeps primary effective
+        shadow_cfg = {**base_cfg, 'routingEnabled': True, 'routingShadowMode': True}
+        sd = server.decide_model_route('Where is Kuan-Hsien based?', audience='public', cfg=shadow_cfg)
+        self.assertEqual(sd['decision'], 'fast')
+        self.assertEqual(sd['effectiveRoute'], 'primary')
+        # Owner private input pinned to primary when routingAllowPrivateFast=False
+        priv = server.decide_model_route('Summarize my diary', audience='owner', cfg={**shadow_cfg, 'routingShadowMode': False})
+        self.assertEqual(priv['decision'], 'strong')
+        self.assertEqual(priv['reason'], 'private-input-pinned-to-primary')
+        # Live fast route for short public lookup
+        live = server.decide_model_route('Summarize his resume', audience='public', cfg={**shadow_cfg, 'routingShadowMode': False})
+        self.assertEqual(live['effectiveRoute'], 'fast')
+        self.assertEqual(live['targetModel'], 'fast-3b')
 
 
 if __name__ == '__main__':

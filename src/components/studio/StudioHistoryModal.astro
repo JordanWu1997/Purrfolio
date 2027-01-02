@@ -1,0 +1,37 @@
+<!-- Git Version History & Restore Modal -->
+<div
+  id="studio-history-modal"
+  class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="hist-title"
+>
+  <div class="card w-full sm:max-w-3xl max-h-[88dvh] sm:max-h-[84vh] rounded-b-none sm:rounded-2xl shadow-[var(--shadow-lg)] flex flex-col overflow-hidden bg-[var(--card)]">
+    <div class="shrink-0 px-4 sm:px-5 py-3.5 border-b border-[var(--line)] bg-[var(--surface)]/80 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 id="hist-title" class="text-lg sm:text-xl font-serif-editorial text-[var(--ink)]">Version History</h2>
+        <p id="hist-path" class="font-mono text-[11px] text-[var(--muted)] truncate"></p>
+      </div>
+      <button type="button" id="hist-close" class="h-9 w-9 sm:h-8 sm:w-8 rounded-lg border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer grid place-items-center" aria-label="Close history">✕</button>
+    </div>
+    <div class="flex-1 min-h-0 grid sm:grid-cols-[240px_minmax(0,1fr)] overflow-hidden">
+      <div id="hist-list" class="border-b sm:border-b-0 sm:border-r border-[var(--line)] overflow-y-auto max-h-48 sm:max-h-none p-2 space-y-1 bg-[var(--surface)]/40"></div>
+      <div class="flex flex-col min-h-0 overflow-hidden">
+        <div id="hist-diff-wrap" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 bg-[var(--bg)] font-mono text-[11px] leading-relaxed">
+          <p class="text-[var(--muted)]">Select a snapshot to inspect changes compared to the current file.</p>
+        </div>
+        <div class="shrink-0 px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface)]/70 flex flex-wrap items-center justify-between gap-2">
+          <span id="hist-selected-meta" class="font-mono text-[11px] text-[var(--muted)] truncate"></span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="hist-restore-btn" class="btn btn-secondary min-h-[2.2rem] py-1 px-3 text-xs shrink-0" disabled>
+              ↺ Restore Draft
+            </button>
+            <button type="button" id="history-restore-publish-btn" class="btn btn-primary min-h-[2.2rem] py-1 px-3.5 text-xs shrink-0" disabled>
+              ↺ Restore &amp; Publish Live
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

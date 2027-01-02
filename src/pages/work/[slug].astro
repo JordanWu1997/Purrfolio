@@ -18,9 +18,18 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const hasVisuals = Boolean(project.data.image || project.data.schematic);
 const projectPath = `src/content/projects/${project.id}.md`;
+const ogImage = project.data.image && !project.data.image.toLowerCase().endsWith('.svg')
+  ? project.data.image
+  : '/images/observatory.jpg';
 ---
 
-<BaseLayout title={`${project.data.title} | Kuan-Hsien Wu`} description={project.data.summary} image={`/og/work/${project.id}.svg`}>
+<BaseLayout
+  title={`${project.data.title} | Kuan-Hsien Wu`}
+  description={project.data.summary}
+  image={ogImage}
+  ogType="article"
+  tags={project.data.tags}
+>
   <article class="container-editorial pt-12 pb-16 max-w-4xl" data-notion-md-file={projectPath}>
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <a href="/work/" class="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--accent)]">
@@ -125,10 +134,9 @@ const projectPath = `src/content/projects/${project.id}.md`;
 </BaseLayout>
 
 <script>
-  fetch('/api/auth/status')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d?.authenticated) document.getElementById('work-studio-link')?.classList.remove('hidden');
-    })
-    .catch(() => {});
+  import { getAuthStatus } from '../../lib/authStatus';
+
+  getAuthStatus().then((d) => {
+    if (d?.authenticated) document.getElementById('work-studio-link')?.classList.remove('hidden');
+  });
 </script>

@@ -18,3 +18,14 @@ __pycache__/
 .agent_audit.jsonl
 .vault_index.sqlite
 .vault_index.sqlite-*
+.codex/
+public/images/cats/*
+!public/images/cats/cat-nap-placeholder.svg
+!public/images/cats/.gitkeep
+public/images/uploads/*
+!public/images/uploads/.gitkeep
+public/images/sheets/*
+!public/images/sheets/prelude-p1.svg
+!public/images/sheets/romance-p1.svg
+!public/images/sheets/romance-p2.svg
+!public/images/sheets/.gitkeep

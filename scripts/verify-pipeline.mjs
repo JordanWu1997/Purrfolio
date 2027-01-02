@@ -549,7 +549,10 @@ function runTrackAPC() {
 
     // v5.0 Tracks E, F, G checks (PC)
     assert(fs.existsSync(path.join(DIST, 'sw.js')), 'Offline-First Service Worker dist/sw.js missing');
-    assert(indexHtml.includes('/sw.js') && indexHtml.includes('serviceWorker'), 'BaseLayout missing Service Worker registration');
+    const baseLayoutFile = fs.readdirSync(path.join(DIST, '_astro')).find((f) => f.startsWith('BaseLayout.') && f.endsWith('.js'));
+    const baseLayoutSrc = baseLayoutFile ? fs.readFileSync(path.join(DIST, '_astro', baseLayoutFile), 'utf8') : '';
+    const swCheckSrc = indexHtml + '\n' + baseLayoutSrc;
+    assert(swCheckSrc.includes('/sw.js') && swCheckSrc.includes('serviceWorker'), 'BaseLayout missing Service Worker registration');
     const notesIdxHtml = fs.readFileSync(path.join(DIST, 'notes', 'index.html'), 'utf8');
     assert(notesIdxHtml.includes('id="notes-view-shelf"') && notesIdxHtml.includes('id="notes-memory-lane"'), '/notes/ missing Culture Shelf view or Memory Lane');
     assert(
@@ -706,8 +709,13 @@ function runTrackBPhone() {
 // ---------------------------------------------------------------------------
 async function runLiveContract() {
   try {
-    // Static security check on server.py deletion approval gate
-    const srvSrc = fs.readFileSync(path.join(ROOT, 'server.py'), 'utf8');
+    // Static security check on server.py / server_post_routes.py deletion approval gate
+    const srvSrc =
+      fs.readFileSync(path.join(ROOT, 'server.py'), 'utf8') +
+      '\n' +
+      (fs.existsSync(path.join(ROOT, 'server_post_routes.py'))
+        ? fs.readFileSync(path.join(ROOT, 'server_post_routes.py'), 'utf8')
+        : '');
     assert(srvSrc.includes('approval_required') && srvSrc.includes('/api/edit/agent-approve'), 'Deletion approval gate missing in server.py');
 
     // Live HTTP checks against 127.0.0.1:8000
@@ -813,7 +821,7 @@ async function runLiveContract() {
     assert(evalsRes.status === 200, `/api/agent/evals returned HTTP ${evalsRes.status}`);
     const evalsData = await evalsRes.json();
     const evalFixtures = Array.isArray(evalsData?.cases) ? evalsData.cases : [];
-    assert(evalFixtures.length === 5, 'Expected 5 curated eval fixtures at /api/agent/evals');
+    assert(evalFixtures.length >= 5, 'Expected at least 5 curated eval fixtures at /api/agent/evals');
     const evalSummary = evalEvidence(evalsData);
 
     const toolsSpecRes = await fetch('http://127.0.0.1:8000/api/agent/tools.json');

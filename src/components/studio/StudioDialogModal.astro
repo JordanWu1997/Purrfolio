@@ -1,0 +1,20 @@
+  <!-- Styled In-App Confirm / Prompt Modal (Replaces native alert/confirm/prompt) -->
+  <div
+    id="studio-dialog-modal"
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dlg-title"
+  >
+    <form id="dlg-form" class="card w-full max-w-md p-5 space-y-3.5 shadow-[var(--shadow-lg)] bg-[var(--card)]">
+      <h2 id="dlg-title" class="text-lg font-serif-editorial text-[var(--ink)]">Confirm</h2>
+      <p id="dlg-message" class="text-xs sm:text-sm text-[var(--text)] leading-relaxed"></p>
+      <div id="dlg-input-wrap" class="hidden">
+        <input type="text" id="dlg-input" class="field-control text-sm" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="dlg-cancel" class="btn btn-secondary min-h-[2.2rem] py-1 px-3.5 text-xs">Cancel</button>
+        <button type="submit" id="dlg-confirm" class="btn btn-primary min-h-[2.2rem] py-1 px-4 text-xs">Confirm</button>
+      </div>
+    </form>
+  </div>
